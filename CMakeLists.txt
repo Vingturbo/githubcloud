@@ -9,6 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     "src/*.cpp"
     "src/*.c"
+    "src/*.cxx"
 )
 
 # 1.1 排除 FLTK 子模块，防止重复编译
@@ -45,6 +46,22 @@ if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel" OR CMAKE_BUILD_TYPE STREQUAL "Release"
         -ffunction-sections
         -fdata-sections
         -fvisibility=hidden
+    )
+
+    target_link_options(ghcd PRIVATE
+        -Wl,--gc-sections
+        -s
+    )
+endif()
+
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+
+    target_compile_options(ghcd PRIVATE
+        -Wall
+        -Wextra
+        -Werror
+        -O0
+        -g
     )
 
     target_link_options(ghcd PRIVATE

@@ -92,4 +92,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 本软件是自由软件：您可以自由修改和重新发布它。
 在法律允许的范围内, 不提供任何保证。
 )";
+
+std::string LANG;
 }

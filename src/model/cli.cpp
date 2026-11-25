@@ -280,6 +280,7 @@ namespace cli
             {
                 config::parse_ksv_string(util::resolve_value(arguments[argeat]));
                 argeat++;
+                util::load_config();
                 continue;
             }
             if (i == "include-online-config")
@@ -301,6 +302,8 @@ namespace cli
             if (_add_opt(i))
                 return;
         }
+
+        util::debug_log("initLANG: " + init::LANG);
 
         for (int i = 0; i < argc; i++)
             util::debug_log("argv[" + std::to_string(i) + "]: [" + std::string(argv[i]) + "]");

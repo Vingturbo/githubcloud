@@ -9,7 +9,7 @@
 #include "model/util.hpp"
 
 // i18n默认文本
-std::string i18n_config=R"(
+std::string i18n_config = R"(
 1d510a311320bb3fb97abff44530c9d9 @@出现不受到支持的开关
 8a94c5bae8543a47fb0b5dcdc86240e4 @@警告: 在没有开启高级参数的情况下，仍然出现了不是字面量的参数值
 4ce3b19939d8cec5e725f8696a45e663 @@出现互相冲突或者不存在的开关
@@ -18,7 +18,7 @@ eddeb0cca6c84cffa12b5a7fb2900055 @@参数数量不匹配
 361aa96dff5d304d40317e2251140951 @@缺失必须的主开关
 )";
 // 默认配置参数
-std::string d_config=R"(
+std::string d_config = R"(
 bdc0bfa3088d5feedc1588c7807f05ec @@please_change_this_password
 e1d357e4802e1c961acc37482dcc5e10 @@./
 )";
@@ -45,7 +45,9 @@ void test()
 
 int main(int argc, char *argv[])
 {
-    //test();
+    init::LANG = std::locale("").name();
+    config::set("7a0878a7274ff0e69326ae63ce7f87c2", "@@" + init::LANG);
+    // test();
     config::parse_ksv_string(i18n_config);
     config::parse_ksv_string(d_config);
     util::load_config();
@@ -57,7 +59,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(argv[argc - 1], "--desktop") == 0)
         {
-            desktop::desktop_main();
+            desktop_main();
         }
         else
         {

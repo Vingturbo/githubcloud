@@ -140,13 +140,15 @@ namespace util
 
     void load_config()
     {
-#if defined(_WIN32)
+#if defined(_WIN32) // 设定配置文件路径
         auto system_config_path = std::filesystem::path(getenv("ProgramData")) / "ghcd" / "system.ksv";
+        auto i18n_file_path = std::filesystem::path(getenv("ProgramData")) / "ghcd" / "i18n";
         user_config_path = std::filesystem::path(getenv("LOCALAPPDATA")) / "ghcd" / "user.ksv";
         place_local_index = std::filesystem::path(getenv("LOCALAPPDATA")) / "ghcd" / "place.cds";
         auto place_root = std::filesystem::path(getenv("USERPROFILE")) / ".ghcd" / "place";
 #else
         auto system_config_path = std::filesystem::path("/etc/ghcd/system.ksv");
+        auto i18n_file_path = std::filesystem::path("/etc/ghcd/i18n");
         const char *xdg = getenv("XDG_CONFIG_HOME");
         const char *home = getenv("HOME");
         std::filesystem::path config_root;
@@ -155,21 +157,26 @@ namespace util
         else
             config_root = std::filesystem::path(home) / ".config";
         user_config_path = config_root / "ghcd" / "user.ksv";
-        place_local_index = config_root / "ghcd" / "place.ksv";
+        place_local_index = config_root / "ghcd" / "place.cds";
         auto place_root = std::filesystem::path(getenv("HOME")) / ".ghcd" / "place";
 #endif
-        std::ifstream system_config_file(system_config_path);
-        std::ifstream user_config_file(user_config_path);
-        std::ifstream place_local_index_file(place_local_index);
+        // 加载i18n文件
+        std::ifstream i18n_file(i18n_file_path / (util::resolve_value(config::get("7a0878a7274ff0e69326ae63ce7f87c2", "@@zh_CN.utf8")) + ".i18n.ksv"));
+        std::string i18n_config((std::istreambuf_iterator<char>(i18n_file)), std::istreambuf_iterator<char>());
+        config::parse_ksv_string(i18n_config);
+        // 加载配置文件
+        std::ifstream system_config_file(system_config_path);    // Linux下/etc/ghcd/system.ksv;Windows下C:\ProgramData\ghcd\system.ksv    系统级配置
+        std::ifstream user_config_file(user_config_path);        // Linux下~/.config/ghcd/user.ksv,或者$xdg_CONFIG_HOME/ghcd/user.ksv;windows下C:\Users\<username>\AppData\Local\ghcd\user.ksv    用户配置
+        std::ifstream place_local_index_file(place_local_index); // Linux下~/.config/ghcd/place.cds,或者$xdg_CONFIG_HOME/ghcd/place.cds;windows下C:\Users\<username>\AppData\Local\ghcd\place.cds    分区配置文件的索引文件
         std::string system_config_content((std::istreambuf_iterator<char>(system_config_file)), std::istreambuf_iterator<char>());
         user_config_content = std::string((std::istreambuf_iterator<char>(user_config_file)), std::istreambuf_iterator<char>());
         place_local_index_content = std::string((std::istreambuf_iterator<char>(place_local_index_file)), std::istreambuf_iterator<char>());
         config::parse_ksv_string(system_config_content);
         config::parse_ksv_string(user_config_content);
-        cds::load(place_cds_node, place_local_index_content);
+        cds::load(place_cds_node, place_local_index_content); // 加载分区索引文件
         if (cds::fetch(place_cds_node, {"place_name_index_list", resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) == "enabled")
         {
-            place_config_path = place_root / cds::fetch(place_cds_node, {"place_name_index_list", resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) / "place.cds";
+            place_config_path = place_root / resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b")) / "place.ksv"; // Linux下~/.ghcd/place/<place_name>/place.ksv;windows下C:\Users\<username>\.ghcd\place\<place_name>\place.ksv    分区配置文件
             std::ifstream place_config_file(place_config_path);
             place_config_content = std::string((std::istreambuf_iterator<char>(place_config_file)), std::istreambuf_iterator<char>());
             config::parse_ksv_string(place_config_content);
