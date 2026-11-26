@@ -280,7 +280,6 @@ namespace cli
             {
                 config::parse_ksv_string(util::resolve_value(arguments[argeat]));
                 argeat++;
-                util::load_config();
                 continue;
             }
             if (i == "include-online-config")
