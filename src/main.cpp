@@ -1,4 +1,6 @@
 #include <iostream>
+#include <sstream>
+#include <fstream>
 #include <cstring>
 #include <string_view>
 #include "model/cli.hpp"
@@ -7,6 +9,7 @@
 #include "model/init.hpp"
 #include "model/cds.hpp"
 #include "model/util.hpp"
+#include "model/core.hpp"
 
 // i18n默认文本
 std::string i18n_config = R"(
@@ -23,31 +26,68 @@ bdc0bfa3088d5feedc1588c7807f05ec @@please_change_this_password
 e1d357e4802e1c961acc37482dcc5e10 @@./
 )";
 
+#include <cstdio>
+#include <mutex>
+
+// 内联函数：把队列里的数据全部输出到 stdout，然后清空队列
+inline void print_body(core::InetWorkRegMsg_t *msg)
+{
+    std::lock_guard<std::mutex> lock(msg->queue_mutex);
+    for (uint8_t b : msg->queue)
+        std::putchar(b);
+    std::fflush(stdout);
+    msg->queue.clear();
+}
+
 void test()
 {
-    auto root = cds::create();
-    cds::load(root, R"(githubcloud
-    src
-        main.cpp program cxx main code
-        model
-            cli.cpp program cxx cli code
-            cli.hpp program cxx cli head
-)");
-    auto ghcd = cds::get_child_by_name(root, "githubcloud");
-    auto src = cds::get_child_by_name(ghcd, "src");
-    cds::load(src, "hello.cpp program cxx hello code");
-    cds::load(ghcd, "i18n");
-    auto i18n = cds::get_child_by_name(ghcd, "i18n");
-    cds::load(i18n, i18n_config);
-    std::cerr << cds::get_cds_tree(root) << std::endl;
-    std::cerr << cds::fetch(root, {"githubcloud", "i18n", "4ce3b19939d8cec5e725f8696a45e663"}) << std::endl;
+    core::InetWorkRegMsg_t msg;
+    msg.url = "https://www.baidu.com/";
+    msg.fn = print_body;
+
+    core::RegInetWork(msg);
+
+    int polls = 0;
+    while (!msg.finished && polls++ < 300) // 最多 30 秒
+        mg_mgr_poll(&core::g_mgr, 100);
+
+    print_body(&msg);
+
+    core::remove_task(&msg);
+    mg_mgr_free(&core::g_mgr);
 }
 
 int main(int argc, char *argv[])
 {
+    // init
+    mg_mgr_init(&core::g_mgr);
+
+    static std::string dns_url;
+
+    std::ifstream f("/etc/resolv.conf");
+    std::string line;
+    while (std::getline(f, line))
+    {
+        std::istringstream iss(line);
+        std::string kw, ip;
+        if ((iss >> kw >> ip) && kw == "nameserver")
+        {
+            dns_url = "udp://" + ip + ":53";
+            core::g_mgr.dns4.url = dns_url.c_str(); // ① 直接 c_str()，不用 mg_str
+            std::fprintf(stderr, "[DNS] using %s\n", dns_url.c_str());
+            break; // ② break，不是 return
+        }
+    }
+
+    if (dns_url.empty()) // ③ 没读到任何 nameserver 才兜底
+    {
+        dns_url = "udp://223.5.5.5:53";
+        core::g_mgr.dns4.url = dns_url.c_str();
+        std::fprintf(stderr, "[DNS] fallback to %s\n", dns_url.c_str());
+    }
+
     init::LANG = std::locale("").name();
     config::set("7a0878a7274ff0e69326ae63ce7f87c2", "@@" + init::LANG);
-    // test();
     config::parse_ksv_string(i18n_config);
     config::parse_ksv_string(d_config);
     util::load_config();
@@ -60,6 +100,10 @@ int main(int argc, char *argv[])
         else if (strcmp(argv[argc - 1], "--desktop") == 0)
         {
             desktop_main();
+        }
+        else if (strcmp(argv[argc - 1], "--test") == 0)
+        {
+            test();
         }
         else
         {
