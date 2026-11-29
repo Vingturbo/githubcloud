@@ -31,7 +31,11 @@ add_subdirectory(src/lib/fltk EXCLUDE_FROM_ALL)
 add_executable(ghcd ${SOURCES})
 
 # 5. 链接 FLTK
-target_link_libraries(ghcd PRIVATE fltk)
+target_link_libraries(ghcd PRIVATE
+    fltk::images
+    fltk::gl
+    fltk::forms
+)
 
 target_compile_definitions(ghcd PRIVATE
     MG_TLS=MG_TLS_BUILTIN

@@ -89,7 +89,7 @@ ps: 我只能说手写的帮助文档比程序生成的更有活人感一些, �
 您可以在 GitHub 上或者向 <vingturbo@qq.com> 报告软件错误或者兼容性问题
 Copyright © 2026 Vingturbo
 SPDX-License-Identifier: AGPL-3.0-or-later
-本软件是自由软件：您可以自由修改和重新发布它。
+本软件是自由软件, 您可以自由修改和重新发布它。
 在法律允许的范围内, 不提供任何保证。
 )";
 

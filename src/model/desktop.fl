@@ -1,0 +1,112 @@
+# data file for the Fltk User Interface Designer (fluid)
+version 1.0405
+header_name {.hpp}
+code_name {.cpp}
+decl {const char* once_text_d = R"(GHCD - GayHub Cloud Disk
+
+使用 GitHub Releases 存储文件
+
+Copyright © 2026 Vingturbo
+
+SPDX-License-Identifier:
+AGPL-3.0-or-later
+
+本软件是自由软件，
+您可以自由修改和重新发布它。
+在法律允许的范围内，
+不提供任何保证。)";} {private global
+}
+
+Function {desktop_main_window()} {open
+} {
+  Fl_Window {} {
+    label {GHCD - GayHub Cloud Disk} open
+    xywh {301 136 960 540} type Double align 80 hide resizable
+  } {
+    Fl_Menu_Bar {} {open
+      xywh {0 0 960 22}
+    } {
+      Submenu {} {
+        label {文件} open
+        xywh {0 0 100 20}
+      } {
+        MenuItem {} {
+          label {上传}
+          xywh {0 0 100 20}
+        }
+        MenuItem {} {
+          label {下载}
+          xywh {0 0 100 20}
+        }
+        MenuItem {} {
+          label {退出}
+          xywh {0 0 100 20}
+        }
+      }
+    }
+    Fl_Group {} {
+      label {主面板} open
+      xywh {0 22 700 518} box DOWN_BOX labeltype NO_LABEL align 17 resizable
+    } {
+      Fl_Tabs {} {open
+        xywh {10 32 680 499} box UP_BOX
+      } {
+        Fl_Group {} {
+          label {在线} open
+          xywh {10 57 680 474}
+        } {
+          Fl_Browser {} {
+            xywh {50 120 600 320}
+          }
+          Fl_Input {} {
+            label {文件名}
+            xywh {50 90 560 22} align 20
+          }
+          Fl_Button {} {
+            label {搜索}
+            xywh {610 90 40 22}
+          }
+          Fl_Button {} {
+            label {下载}
+            xywh {610 440 40 22}
+          }
+          Fl_Button {} {
+            label {上传}
+            xywh {50 440 40 22}
+          }
+        }
+      }
+    }
+    Fl_Group {} {
+      label {操作面板} open
+      xywh {700 22 260 518} labeltype NO_LABEL align 17
+    } {
+      Fl_Wizard {} {open
+        xywh {700 22 260 518} box NO_BOX
+      } {
+        Fl_Group {} {
+          label {初始界面} open
+          xywh {700 22 260 518} labeltype NO_LABEL align 17
+        } {
+          Fl_Text_Display {} {
+            label {他妈的，要用程序才能设置文字的介绍文字}
+            xywh {710 278 240 240} box NO_BOX color 49 labeltype NO_LABEL align 17 textsize 16
+            code0 {o->buffer(new Fl_Text_Buffer());}
+            code1 {o->buffer()->text(once_text_d);}
+          }
+          Fl_Box {} {
+            label {图标显示}
+            scale_image {128 128} image {../../GHCD_icon.png} compress_image 1 xywh {764 86 128 128} labeltype NO_LABEL align 512
+          }
+        }
+      }
+    }
+  }
+}
+
+Function {desktop_main()} {open
+} {
+  code {Fl_Double_Window* w=desktop_main_window();
+w->show();
+Fl::run();} {}
+}

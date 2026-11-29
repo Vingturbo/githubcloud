@@ -6,13 +6,13 @@
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Menu_Bar.H>
 #include <FL/Fl_Group.H>
-extern Fl_Group *MainPlace;
 #include <FL/Fl_Tabs.H>
 #include <FL/Fl_Browser.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Button.H>
-extern Fl_Group *MakePlace;
-#include <FL/Fl_File_Browser.H>
+#include <FL/Fl_Wizard.H>
+#include <FL/Fl_Text_Display.H>
+#include <FL/Fl_Box.H>
 Fl_Double_Window* desktop_main_window();
 extern Fl_Menu_Item menu_[];
 void desktop_main();
