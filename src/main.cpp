@@ -10,6 +10,7 @@
 #include "model/cds.hpp"
 #include "model/util.hpp"
 #include "model/core.hpp"
+#include "model/plugin.hpp"
 
 // i18n默认文本
 std::string i18n_config = R"(
@@ -26,79 +27,29 @@ bdc0bfa3088d5feedc1588c7807f05ec @@please_change_this_password
 e1d357e4802e1c961acc37482dcc5e10 @@./
 )";
 
-#include <cstdio>
-#include <mutex>
-
-// 内联函数：把队列里的数据全部输出到 stdout，然后清空队列
-inline void print_body(core::InetWorkRegMsg_t *msg)
-{
-    std::lock_guard<std::mutex> lock(msg->queue_mutex);
-    for (uint8_t b : msg->queue)
-        std::putchar(b);
-    std::fflush(stdout);
-    msg->queue.clear();
-}
-
-void test()
-{
-    core::InetWorkRegMsg_t msg;
-    msg.url = "https://www.baidu.com/";
-    msg.fn = print_body;
-
-    core::RegInetWork(msg);
-
-    int polls = 0;
-    while (!msg.finished && polls++ < 300) // 最多 30 秒
-        mg_mgr_poll(&core::g_mgr, 100);
-
-    print_body(&msg);
-
-    core::remove_task(&msg);
-    mg_mgr_free(&core::g_mgr);
+void test(){
+    //TEST
 }
 
 int main(int argc, char *argv[])
 {
-    // init
-    mg_mgr_init(&core::g_mgr);
-
-    static std::string dns_url;
-
-    std::ifstream f("/etc/resolv.conf");
-    std::string line;
-    while (std::getline(f, line))
-    {
-        std::istringstream iss(line);
-        std::string kw, ip;
-        if ((iss >> kw >> ip) && kw == "nameserver")
-        {
-            dns_url = "udp://" + ip + ":53";
-            core::g_mgr.dns4.url = dns_url.c_str(); // ① 直接 c_str()，不用 mg_str
-            std::fprintf(stderr, "[DNS] using %s\n", dns_url.c_str());
-            break; // ② break，不是 return
-        }
-    }
-
-    if (dns_url.empty()) // ③ 没读到任何 nameserver 才兜底
-    {
-        dns_url = "udp://223.5.5.5:53";
-        core::g_mgr.dns4.url = dns_url.c_str();
-        std::fprintf(stderr, "[DNS] fallback to %s\n", dns_url.c_str());
-    }
-
     init::LANG = std::locale("").name();
     config::set("7a0878a7274ff0e69326ae63ce7f87c2", "@@" + init::LANG);
     config::parse_ksv_string(i18n_config);
     config::parse_ksv_string(d_config);
     util::load_config();
+    plugin::autoLoadBinPlugin();
+    plugin::hook("autoPluginsLoaded");
     if ((argv[argc - 1][0] == '-') || (argv[argc - 1][0] == '@'))
     {
         if (strcmp(argv[argc - 1], "--web") == 0)
         {
+            plugin::hook("intoWebMode");
             std::cout << "Web mode is not implemented yet." << std::endl;
         }
         else if (strcmp(argv[argc - 1], "--desktop") == 0)
         {
+            plugin::hook("intoDesktopMode");
             desktop_main();
         }
         else if (strcmp(argv[argc - 1], "--test") == 0)
@@ -107,13 +58,16 @@ int main(int argc, char *argv[])
         }
         else
         {
+            plugin::hook("intoCliMode");
             cli::cli_main(argc, argv);
         }
     }
     else
     {
+        plugin::hook("intoCliMode");
         cli::cli_main(argc, argv);
     }
+    plugin::hook("programExit");
     return 0;
 }
 

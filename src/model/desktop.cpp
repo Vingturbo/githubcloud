@@ -16,10 +16,12 @@ AGPL-3.0-or-later
 不提供任何保证。)";
 
 Fl_Menu_Item menu_[] = {
- {"\346\226\207\344\273\266", 0,  0, 0, 64, (uchar)FL_NORMAL_LABEL, 0, 14, 0},
- {"\344\270\212\344\274\240", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 14, 0},
- {"\344\270\213\350\275\275", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 14, 0},
- {"\351\200\200\345\207\272", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 14, 0},
+ {"文件", 0,  0, 0, 64, (uchar)FL_NORMAL_LABEL, 0, 14, 0},
+ {"上传", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 14, 0},
+ {"下载", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 14, 0},
+ {"退出", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 14, 0},
+ {0,0,0,0,0,0,0,0,0},
+ {"编辑", 0,  0, 0, 64, (uchar)FL_NORMAL_LABEL, 0, 14, 0},
  {0,0,0,0,0,0,0,0,0},
  {0,0,0,0,0,0,0,0,0}
 };
@@ -192,42 +194,53 @@ Fl_Double_Window* desktop_main_window() {
     { Fl_Menu_Bar* o = new Fl_Menu_Bar(0, 0, 960, 22);
       o->menu(menu_);
     } // Fl_Menu_Bar* o
-    { Fl_Group* o = new Fl_Group(0, 22, 700, 518, "\344\270\273\351\235\242\346\235\277");
+    { Fl_Group* o = new Fl_Group(0, 22, 700, 518, "主面板");
       o->box(FL_DOWN_BOX);
       o->labeltype(FL_NO_LABEL);
       o->align(Fl_Align(FL_ALIGN_TOP|FL_ALIGN_INSIDE));
       { Fl_Tabs* o = new Fl_Tabs(10, 32, 680, 499);
         o->box(FL_UP_BOX);
-        { Fl_Group* o = new Fl_Group(10, 57, 680, 474, "\345\234\250\347\272\277");
+        { Fl_Group* o = new Fl_Group(10, 57, 680, 474, "在线");
           { new Fl_Browser(50, 120, 600, 320);
           } // Fl_Browser* o
-          { Fl_Input* o = new Fl_Input(50, 90, 560, 22, "\346\226\207\344\273\266\345\220\215");
+          { Fl_Input* o = new Fl_Input(50, 90, 560, 22, "文件名");
             o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
           } // Fl_Input* o
-          { new Fl_Button(610, 90, 40, 22, "\346\220\234\347\264\242");
+          { new Fl_Button(610, 90, 40, 22, "搜索");
           } // Fl_Button* o
-          { new Fl_Button(610, 440, 40, 22, "\344\270\213\350\275\275");
+          { new Fl_Button(610, 440, 40, 22, "下载");
           } // Fl_Button* o
-          { new Fl_Button(50, 440, 40, 22, "\344\270\212\344\274\240");
+          { new Fl_Button(50, 440, 40, 22, "上传");
           } // Fl_Button* o
+          o->end();
+        } // Fl_Group* o
+        { Fl_Group* o = new Fl_Group(10, 57, 680, 474, "进度");
+          o->hide();
+          { Fl_Scroll* o = new Fl_Scroll(18, 65, 664, 442);
+            o->end();
+          } // Fl_Scroll* o
+          o->end();
+        } // Fl_Group* o
+        { Fl_Group* o = new Fl_Group(10, 57, 680, 474, "帮助");
+          o->hide();
+          { Fl_Help_View* o = new Fl_Help_View(26, 73, 648, 442);
+            o->textsize(14);
+          } // Fl_Help_View* o
           o->end();
         } // Fl_Group* o
         o->end();
       } // Fl_Tabs* o
       o->end();
-      Fl_Group::current()->resizable(o);
     } // Fl_Group* o
-    { Fl_Group* o = new Fl_Group(700, 22, 260, 518, "\346\223\215\344\275\234\351\235\242\346\235\277");
+    { Fl_Group* o = new Fl_Group(700, 22, 260, 518, "操作面板");
       o->labeltype(FL_NO_LABEL);
       o->align(Fl_Align(FL_ALIGN_TOP|FL_ALIGN_INSIDE));
       { Fl_Wizard* o = new Fl_Wizard(700, 22, 260, 518);
         o->box(FL_NO_BOX);
-        { Fl_Group* o = new Fl_Group(700, 22, 260, 518, "\345\210\235\345\247\213\347\225\214\351\235\242");
+        { Fl_Group* o = new Fl_Group(700, 22, 260, 518, "初始界面");
           o->labeltype(FL_NO_LABEL);
           o->align(Fl_Align(FL_ALIGN_TOP|FL_ALIGN_INSIDE));
-          { Fl_Text_Display* o = new Fl_Text_Display(710, 278, 240, 240, "\344\273\226\345\246\210\347\232\204\357\274\214\350\246\201\347\224\250\347"
-"\250\213\345\272\217\346\211\215\350\203\275\350\256\276\347\275\256\346\226"
-"\207\345\255\227\347\232\204\344\273\213\347\273\215\346\226\207\345\255\227");
+          { Fl_Text_Display* o = new Fl_Text_Display(710, 278, 240, 240, "他妈的，要用程序才能设置文字的介绍文字");
             o->box(FL_NO_BOX);
             o->color(FL_BACKGROUND_COLOR);
             o->labeltype(FL_NO_LABEL);
@@ -236,7 +249,7 @@ Fl_Double_Window* desktop_main_window() {
             o->buffer(new Fl_Text_Buffer());
             o->buffer()->text(once_text_d);
           } // Fl_Text_Display* o
-          { Fl_Box* o = new Fl_Box(764, 86, 128, 128, "\345\233\276\346\240\207\346\230\276\347\244\272");
+          { Fl_Box* o = new Fl_Box(764, 86, 128, 128, "图标显示");
             o->image( image_GHCD_icon() );
             o->image()->scale(128, 128, 0, 1);
             o->labeltype(FL_NO_LABEL);
@@ -251,6 +264,34 @@ Fl_Double_Window* desktop_main_window() {
     o->end();
   } // Fl_Double_Window* o
   return w;
+}
+
+unite_group_jindu::unite_group_jindu(int X, int Y, int W, int H, const char *L) :
+  Fl_Group(X, Y, W, H, L)
+{
+  this->box(FL_UP_BOX);
+  this->align(Fl_Align(FL_ALIGN_CENTER|FL_ALIGN_INSIDE));
+  { Fl_Flex* o = new Fl_Flex(2, 2, 660, 18);
+    o->type(1);
+    o->labeltype(FL_NO_LABEL);
+    o->align(Fl_Align(FL_ALIGN_TOP|FL_ALIGN_INSIDE));
+    { Fl_Output* o = new Fl_Output(2, 2, 312, 18, "目标名称");
+      o->color(FL_BACKGROUND_COLOR);
+      o->labeltype(FL_NO_LABEL);
+      o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
+    } // Fl_Output* o
+    { // 目标的进度条
+      Fl_Progress* o = new Fl_Progress(316, 2, 312, 18);
+      o->color(FL_WHITE);
+      o->selection_color(FL_GREEN);
+    } // Fl_Progress* o
+    { new Fl_Button(630, 2, 32, 18, "详情");
+    } // Fl_Button* o
+    o->gap(2);
+    o->fixed(o->child(2), 32);
+    o->end();
+  } // Fl_Flex* o
+  end();
 }
 
 void desktop_main() {

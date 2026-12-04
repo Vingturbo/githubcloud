@@ -53,6 +53,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel" OR CMAKE_BUILD_TYPE STREQUAL "Release"
         -ffunction-sections
         -fdata-sections
         -fvisibility=hidden
+        -fPIC
     )
 
     target_link_options(ghcd PRIVATE
@@ -69,6 +70,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
         -Werror
         -O0
         -g
+        -fPIC
     )
 
     target_link_options(ghcd PRIVATE

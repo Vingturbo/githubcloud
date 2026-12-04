@@ -1,5 +1,6 @@
 # data file for the Fltk User Interface Designer (fluid)
 version 1.0405
+utf8_in_src
 header_name {.hpp}
 code_name {.cpp}
 decl {const char* once_text_d = R"(GHCD - GayHub Cloud Disk
@@ -21,7 +22,7 @@ Function {desktop_main_window()} {open
 } {
   Fl_Window {} {
     label {GHCD - GayHub Cloud Disk} open
-    xywh {301 136 960 540} type Double align 80 hide resizable
+    xywh {285 189 960 540} type Double align 80 hide
   } {
     Fl_Menu_Bar {} {open
       xywh {0 0 960 22}
@@ -43,10 +44,14 @@ Function {desktop_main_window()} {open
           xywh {0 0 100 20}
         }
       }
+      Submenu {} {
+        label {编辑} open
+        xywh {0 0 100 20}
+      } {}
     }
     Fl_Group {} {
       label {主面板} open
-      xywh {0 22 700 518} box DOWN_BOX labeltype NO_LABEL align 17 resizable
+      xywh {0 22 700 518} box DOWN_BOX labeltype NO_LABEL align 17
     } {
       Fl_Tabs {} {open
         xywh {10 32 680 499} box UP_BOX
@@ -75,6 +80,22 @@ Function {desktop_main_window()} {open
             xywh {50 440 40 22}
           }
         }
+        Fl_Group {} {
+          label {进度} open
+          xywh {10 57 680 474} hide
+        } {
+          Fl_Scroll {} {open
+            xywh {18 65 664 442}
+          } {}
+        }
+        Fl_Group {} {
+          label {帮助} open
+          xywh {10 57 680 474} hide
+        } {
+          Fl_Help_View {} {
+            xywh {26 73 648 442} textsize 14
+          }
+        }
       }
     }
     Fl_Group {} {
@@ -100,6 +121,27 @@ Function {desktop_main_window()} {open
           }
         }
       }
+    }
+  }
+}
+
+widget_class unite_group_jindu {open selected
+  xywh {519 307 699 22} box UP_BOX align 16 hide
+} {
+  Fl_Flex {} {open
+    xywh {2 2 660 18} type HORIZONTAL labeltype NO_LABEL align 17 gap 2 fixed_size_tuples {1  2 32 }
+  } {
+    Fl_Output {} {
+      label {目标名称}
+      xywh {2 2 312 18} color 49 labeltype NO_LABEL align 20
+    }
+    Fl_Progress {} {
+      comment {目标的进度条}
+      xywh {316 2 312 18} color 255 selection_color 63
+    }
+    Fl_Button {} {
+      label {详情}
+      xywh {630 2 32 18}
     }
   }
 }

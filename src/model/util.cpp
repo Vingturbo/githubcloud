@@ -24,6 +24,7 @@ namespace util
     std::filesystem::path user_config_path;
     std::filesystem::path place_local_index;
     std::filesystem::path place_config_path;
+    std::filesystem::path ghcd_user_dir;
 
     std::string user_config_content;
     std::string place_local_index_content;
@@ -146,6 +147,7 @@ namespace util
         user_config_path = std::filesystem::path(getenv("LOCALAPPDATA")) / "ghcd" / "user.ksv";
         place_local_index = std::filesystem::path(getenv("LOCALAPPDATA")) / "ghcd" / "place.cds";
         auto place_root = std::filesystem::path(getenv("USERPROFILE")) / ".ghcd" / "place";
+        ghcd_user_dir = std::filesystem::path(getenv("USERPROFILE")) / ".ghcd";
 #else
         auto system_config_path = std::filesystem::path("/etc/ghcd/system.ksv");
         auto i18n_file_path = std::filesystem::path("/etc/ghcd/i18n");
@@ -159,6 +161,7 @@ namespace util
         user_config_path = config_root / "ghcd" / "user.ksv";
         place_local_index = config_root / "ghcd" / "place.cds";
         auto place_root = std::filesystem::path(getenv("HOME")) / ".ghcd" / "place";
+        ghcd_user_dir = std::filesystem::path(getenv("HOME")) / ".ghcd";
 #endif
         // 加载i18n文件
         std::ifstream i18n_file(i18n_file_path / (util::resolve_value(config::get("7a0878a7274ff0e69326ae63ce7f87c2", "@@zh_CN.utf8")) + ".i18n.ksv"));

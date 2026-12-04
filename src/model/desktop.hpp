@@ -10,10 +10,20 @@
 #include <FL/Fl_Browser.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Button.H>
+#include <FL/Fl_Scroll.H>
+#include <FL/Fl_Help_View.H>
 #include <FL/Fl_Wizard.H>
 #include <FL/Fl_Text_Display.H>
 #include <FL/Fl_Box.H>
 Fl_Double_Window* desktop_main_window();
 extern Fl_Menu_Item menu_[];
+#include <FL/Fl_Flex.H>
+#include <FL/Fl_Output.H>
+#include <FL/Fl_Progress.H>
+
+class unite_group_jindu : public Fl_Group {
+public:
+  unite_group_jindu(int X, int Y, int W, int H, const char *L = 0);
+};
 void desktop_main();
 #endif

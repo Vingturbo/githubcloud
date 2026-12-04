@@ -9,6 +9,7 @@ namespace util
     extern std::filesystem::path user_config_path;
     extern std::filesystem::path place_local_index;
     extern std::filesystem::path place_config_path;
+    extern std::filesystem::path ghcd_user_dir;
     extern std::string user_config_content;
     extern std::string place_local_index_content;
     extern std::string place_config_content;
