@@ -2,5 +2,10 @@
 
 namespace core
 {
-    
-}
+    mg_mgr g_mgr;
+    void coreInit()
+    {
+        mg_log_set(MG_LL_NONE);
+        mg_mgr_init(&g_mgr);
+    }
+} // namespace core

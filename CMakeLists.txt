@@ -4,33 +4,42 @@ project(ghcd VERSION 0.0.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# 1. 收集源码
+# 生成 compile_commands.json 文件到源码目录，方便 clangd 使用
+add_custom_target(copy_compile_commands ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_BINARY_DIR}/compile_commands.json"
+            "${CMAKE_SOURCE_DIR}/compile_commands.json"
+    COMMENT "Copying compile_commands.json to source directory for clangd"
+)
+
+# 收集源码
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     "src/*.cpp"
     "src/*.c"
     "src/*.cxx"
 )
 
-# 1.1 排除 FLTK 子模块，防止重复编译
+# 排除 FLTK 子模块，防止重复编译
 list(FILTER SOURCES EXCLUDE REGEX "/src/lib/fltk/")
 
-# 2. 配置 FLTK 构建选项（必须在 add_subdirectory 之前）
+# 配置 FLTK 构建选项（必须在 add_subdirectory 之前）
 set(FLTK_BUILD_TEST         OFF CACHE BOOL "" FORCE)
 set(FLTK_BUILD_EXAMPLES     OFF CACHE BOOL "" FORCE)
 set(FLTK_BUILD_FLUID        OFF CACHE BOOL "" FORCE)
 set(FLTK_BUILD_FLTK_OPTIONS OFF CACHE BOOL "" FORCE)
 
-# 可选：静态链接 FLTK
+# 静态链接 FLTK
 set(FLTK_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
-# 3. 把 FLTK 源码树作为子项目接入
+# 把 FLTK 源码树作为子项目接入
 add_subdirectory(src/lib/fltk EXCLUDE_FROM_ALL)
 
-# 4. 定义可执行文件目标
+# 定义可执行文件目标
 add_executable(ghcd ${SOURCES})
 
-# 5. 链接 FLTK
+# 链接 FLTK
 target_link_libraries(ghcd PRIVATE
     fltk::images
     fltk::gl
@@ -42,7 +51,7 @@ target_compile_definitions(ghcd PRIVATE
     XXH_VECTOR=XXH_SCALAR
 )
 
-# 6. 优化选项
+# 优化选项
 if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel" OR CMAKE_BUILD_TYPE STREQUAL "Release")
 
     target_compile_options(ghcd PRIVATE
@@ -75,6 +84,5 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 
     target_link_options(ghcd PRIVATE
         -Wl,--gc-sections
-        -s
     )
 endif()

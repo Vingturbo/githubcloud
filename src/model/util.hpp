@@ -1,6 +1,7 @@
 #pragma once
-#include <string>
 #include <filesystem>
+#include <string>
+
 #include "cds.hpp"
 
 namespace util
@@ -21,4 +22,4 @@ namespace util
     void debug_log(const std::string &message);
     void debug_print(const std::string &message);
     void load_config();
-}
+} // namespace util

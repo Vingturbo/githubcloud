@@ -15,5 +15,6 @@
 
 namespace core
 {
-    
+    extern mg_mgr g_mgr;
+    void coreInit();
 }

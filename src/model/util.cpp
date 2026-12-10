@@ -1,17 +1,19 @@
 #include "util.hpp"
-#include "config.hpp"
-#include "cds.hpp"
 #include "../lib/monocypher/monocypher.h"
-#include <string>
-#include <map>
-#include <cstdio>
-#include <iostream>
+#include "cds.hpp"
+#include "config.hpp"
 #include <chrono>
-#include <ctime>
-#include <iomanip>
+#include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <map>
+#include <mutex>
+#include <queue>
+#include <string>
 
 // 如果 Windows 下需要
 #ifdef _WIN32
@@ -33,6 +35,10 @@ namespace util
     cds::Root place_cds_node = cds::create();
 
     std::map<std::string, std::string> bang_cache;
+
+    std::mutex debugLogMutex;
+    std::queue<std::string> debugLogQueue;
+
     std::string exec_command(const std::string &cmd)
     {
         std::string result;
@@ -111,25 +117,32 @@ namespace util
 
     void debug_log(const std::string &message)
     {
+        std::lock_guard<std::mutex> lock(debugLogMutex);
+
+        // 1. 获取当前时间点
+        auto now = std::chrono::system_clock::now();
+
+        // 2. 获取毫秒部分
+        auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
+
+        // 3. 获取秒级时间并转为 UTC 的 tm 结构体 (因为末尾是 Z，必须用 gmtime)
+        std::time_t t = std::chrono::system_clock::to_time_t(now);
+        std::tm tm = *std::gmtime(&t);
+
+        // 4. 格式化输出
+        char buf[32];
+
+        // 先格式化 年月日T时分秒
+        std::strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S", &tm);
+        std::ostringstream oss;
+        oss << "[DEBUG " << buf << '.' << std::setfill('0') << std::setw(3) << ms.count() << "Z] " << message;
+        debugLogQueue.push(oss.str() + "\n");
         if (util::resolve_value(config::get("701998cfd3d1ff0378375a9826fd9edd")) == "yes")
         {
-            // 1. 获取当前时间点
-            auto now = std::chrono::system_clock::now();
-
-            // 2. 获取毫秒部分
-            auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
-
-            // 3. 获取秒级时间并转为 UTC 的 tm 结构体 (因为末尾是 Z，必须用 gmtime)
-            std::time_t t = std::chrono::system_clock::to_time_t(now);
-            std::tm tm = *std::gmtime(&t);
-
-            // 4. 格式化输出
-            char buf[32];
-            // 先格式化 年月日T时分秒
-            std::strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S", &tm);
-
-            // 5. 拼接毫秒和 Z，输出到 stderr
-            std::cerr << "[DEBUG " << buf << '.' << std::setfill('0') << std::setw(3) << ms.count() << "Z] " << message << std::endl;
+            for (; !debugLogQueue.empty(); debugLogQueue.pop())
+            {
+                std::cerr << debugLogQueue.front();
+            }
         }
     }
 
@@ -164,25 +177,37 @@ namespace util
         ghcd_user_dir = std::filesystem::path(getenv("HOME")) / ".ghcd";
 #endif
         // 加载i18n文件
-        std::ifstream i18n_file(i18n_file_path / (util::resolve_value(config::get("7a0878a7274ff0e69326ae63ce7f87c2", "@@zh_CN.utf8")) + ".i18n.ksv"));
+        std::ifstream i18n_file(
+            i18n_file_path /
+            (util::resolve_value(config::get("7a0878a7274ff0e69326ae63ce7f87c2", "@@zh_CN.utf8")) + ".i18n.ksv"));
         std::string i18n_config((std::istreambuf_iterator<char>(i18n_file)), std::istreambuf_iterator<char>());
         config::parse_ksv_string(i18n_config);
         // 加载配置文件
-        std::ifstream system_config_file(system_config_path);    // Linux下/etc/ghcd/system.ksv;Windows下C:\ProgramData\ghcd\system.ksv    系统级配置
-        std::ifstream user_config_file(user_config_path);        // Linux下~/.config/ghcd/user.ksv,或者$xdg_CONFIG_HOME/ghcd/user.ksv;windows下C:\Users\<username>\AppData\Local\ghcd\user.ksv    用户配置
-        std::ifstream place_local_index_file(place_local_index); // Linux下~/.config/ghcd/place.cds,或者$xdg_CONFIG_HOME/ghcd/place.cds;windows下C:\Users\<username>\AppData\Local\ghcd\place.cds    分区配置文件的索引文件
-        std::string system_config_content((std::istreambuf_iterator<char>(system_config_file)), std::istreambuf_iterator<char>());
-        user_config_content = std::string((std::istreambuf_iterator<char>(user_config_file)), std::istreambuf_iterator<char>());
-        place_local_index_content = std::string((std::istreambuf_iterator<char>(place_local_index_file)), std::istreambuf_iterator<char>());
+        std::ifstream system_config_file(
+            system_config_path); // Linux下/etc/ghcd/system.ksv;Windows下C:\ProgramData\ghcd\system.ksv    系统级配置
+        std::ifstream user_config_file(user_config_path); // Linux下~/.config/ghcd/user.ksv,或者$xdg_CONFIG_HOME/ghcd/user.ksv;windows下C:\Users\<username>\AppData\Local\ghcd\user.ksv
+                                                          // 用户配置
+        std::ifstream place_local_index_file(place_local_index); // Linux下~/.config/ghcd/place.cds,或者$xdg_CONFIG_HOME/ghcd/place.cds;windows下C:\Users\<username>\AppData\Local\ghcd\place.cds
+                                                                 // 分区配置文件的索引文件
+        std::string system_config_content((std::istreambuf_iterator<char>(system_config_file)),
+                                          std::istreambuf_iterator<char>());
+        user_config_content =
+            std::string((std::istreambuf_iterator<char>(user_config_file)), std::istreambuf_iterator<char>());
+        place_local_index_content =
+            std::string((std::istreambuf_iterator<char>(place_local_index_file)), std::istreambuf_iterator<char>());
         config::parse_ksv_string(system_config_content);
         config::parse_ksv_string(user_config_content);
         cds::load(place_cds_node, place_local_index_content); // 加载分区索引文件
-        if (cds::fetch(place_cds_node, {"place_name_index_list", resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) == "enabled")
+        if (cds::fetch(place_cds_node, {"place_name_index_list",
+                                        resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) == "enabled")
         {
-            place_config_path = place_root / resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b")) / "place.ksv"; // Linux下~/.ghcd/place/<place_name>/place.ksv;windows下C:\Users\<username>\.ghcd\place\<place_name>\place.ksv    分区配置文件
+            place_config_path = place_root / resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b")) /
+                                "place.ksv"; // Linux下~/.ghcd/place/<place_name>/place.ksv;windows下C:\Users\<username>\.ghcd\place\<place_name>\place.ksv
+                                             // 分区配置文件
             std::ifstream place_config_file(place_config_path);
-            place_config_content = std::string((std::istreambuf_iterator<char>(place_config_file)), std::istreambuf_iterator<char>());
+            place_config_content =
+                std::string((std::istreambuf_iterator<char>(place_config_file)), std::istreambuf_iterator<char>());
             config::parse_ksv_string(place_config_content);
         }
     }
-}
+} // namespace util

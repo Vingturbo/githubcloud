@@ -12,6 +12,11 @@ namespace plugin
 {
     void autoLoadBinPlugin()
     {
+        std::string PLUGIN_EXT = D_PLUGIN_EXT;
+        if (config::has("a4b4f6570652ea8d30432c450a231918"))
+        {
+            PLUGIN_EXT = config::get("a4b4f6570652ea8d30432c450a231918");
+        }
         std::filesystem::path pluginDir = util::ghcd_user_dir / "plugins";
         for (const auto &tmp : std::filesystem::directory_iterator(pluginDir))
         {
@@ -26,8 +31,8 @@ namespace plugin
             }
         }
 
-        std::sort(hookLoadList.begin(), hookLoadList.end(), [](hookLoadData a, hookLoadData b)
-                  { return (a.loadSort < b.loadSort); });
+        std::sort(hookLoadList.begin(), hookLoadList.end(),
+                  [](hookLoadData a, hookLoadData b) { return (a.loadSort < b.loadSort); });
 
         for (size_t i = 0; i < hookLoadList.size(); i++)
         {
@@ -61,4 +66,4 @@ namespace plugin
             hooks[hook_name].push_back(data);
         }
     }
-}
+} // namespace plugin

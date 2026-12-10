@@ -4,6 +4,7 @@
 #include <memory>
 #include <initializer_list>
 #include <vector>
+#include <sstream>
 
 namespace cds
 {

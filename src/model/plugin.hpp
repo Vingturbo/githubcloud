@@ -1,13 +1,13 @@
 #pragma once
-#include <iostream>
-#include <fstream>
-#include <filesystem>
+#include "config.hpp"
+#include "util.hpp"
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <map>
 #include <string>
 #include <vector>
-#include <map>
-#include <cstring>
-#include "util.hpp"
 
 // 动态链接加载宏
 #ifdef _WIN32
@@ -24,11 +24,11 @@ typedef void *dynlib_t;
 
 // 动态链接库的文件扩展名
 #ifdef _WIN32
-#define PLUGIN_EXT ".dll"
+#define D_PLUGIN_EXT ".dll"
 #elif defined(__APPLE__)
-#define PLUGIN_EXT ".dylib"
+#define D_PLUGIN_EXT ".dylib"
 #else
-#define PLUGIN_EXT ".so"
+#define D_PLUGIN_EXT ".so"
 #endif
 
 namespace plugin
@@ -52,7 +52,7 @@ namespace plugin
         };
     }
     typedef void (*GInit)(GHCD_PluginInitFuncPtr);
-}
+} // namespace plugin
 
 struct hookFuncData
 {
