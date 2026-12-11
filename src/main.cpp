@@ -1,9 +1,11 @@
+#include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string_view>
 
+#include "lib/mongoose/mongoose.h"
 #include "model/cds.hpp"
 #include "model/cli.hpp"
 #include "model/config.hpp"
@@ -31,6 +33,25 @@ e1d357e4802e1c961acc37482dcc5e10 @@./
 void test()
 {
     // TEST
+    mg_http_connect(
+        &core::g_mgr, "http://127.0.0.1:8090/",
+        [](struct mg_connection *c, int ev, [[maybe_unused]] void *ev_data)
+        {
+            if (ev == MG_EV_READ)
+            {
+                fwrite(c->recv.buf, 1, c->recv.len, stderr);
+                c->recv.len = 0;
+            }
+            if (ev == MG_EV_CONNECT)
+            {
+                mg_printf(c, "GET / HTTP/1.1\r\n\r\n");
+            }
+        },
+        nullptr);
+    while (true)
+    {
+        mg_mgr_poll(&core::g_mgr, 1000);
+    }
 }
 
 int main(int argc, char *argv[])
@@ -40,6 +61,7 @@ int main(int argc, char *argv[])
     config::parse_ksv_string(i18n_config);
     config::parse_ksv_string(d_config);
     util::load_config();
+    core::coreInit();
     plugin::autoLoadBinPlugin();
     plugin::hook("autoPluginsLoaded");
     if ((argv[argc - 1][0] == '-') || (argv[argc - 1][0] == '@'))
