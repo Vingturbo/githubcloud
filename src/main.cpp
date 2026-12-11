@@ -1,9 +1,12 @@
+#include <cstdio>
 #include <cstring>
+#include <chrono>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string_view>
 
+#include "lib/mongoose/mongoose.h"
 #include "model/cds.hpp"
 #include "model/cli.hpp"
 #include "model/config.hpp"
@@ -30,7 +33,55 @@ e1d357e4802e1c961acc37482dcc5e10 @@./
 
 void test()
 {
-    // TEST
+    constexpr char url[] = "https://example.com/";
+    bool finished = false;
+    struct mg_connection *c = mg_http_connect(
+        &core::g_mgr, url,
+        [&finished](struct mg_connection *c, int ev, void *ev_data)
+        {
+            if (ev == MG_EV_CONNECT)
+            {
+                mg_printf(c, "GET / HTTP/1.1\r\nHost: example.com\r\n"
+                             "Connection: close\r\n\r\n");
+            }
+            else if (ev == MG_EV_HTTP_MSG)
+            {
+                auto *message = static_cast<struct mg_http_message *>(ev_data);
+                fwrite(message->message.ptr, 1, message->message.len, stdout);
+                fflush(stdout);
+                finished = true;
+            }
+            else if (ev == MG_EV_ERROR)
+            {
+                std::cerr << "HTTP request failed: "
+                          << static_cast<const char *>(ev_data) << std::endl;
+                finished = true;
+            }
+            else if (ev == MG_EV_CLOSE && !finished)
+            {
+                std::cerr << "HTTP connection closed before a complete response."
+                          << std::endl;
+                finished = true;
+            }
+        },
+        nullptr);
+
+    if (c == nullptr)
+    {
+        std::cerr << "Could not start HTTP connection to " << url << std::endl;
+        return;
+    }
+
+    const auto deadline = std::chrono::steady_clock::now() +
+                          std::chrono::seconds(15);
+    while (!finished && std::chrono::steady_clock::now() < deadline)
+        mg_mgr_poll(&core::g_mgr, 100);
+
+    if (!finished)
+        std::cerr << "Timed out waiting for the HTTP response from " << url
+                  << std::endl;
+
+    mg_mgr_free(&core::g_mgr);
 }
 
 int main(int argc, char *argv[])
@@ -40,6 +91,7 @@ int main(int argc, char *argv[])
     config::parse_ksv_string(i18n_config);
     config::parse_ksv_string(d_config);
     util::load_config();
+    core::coreInit();
     plugin::autoLoadBinPlugin();
     plugin::hook("autoPluginsLoaded");
     if ((argv[argc - 1][0] == '-') || (argv[argc - 1][0] == '@'))
