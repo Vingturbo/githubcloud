@@ -1,4 +1,5 @@
 #include "plugin.hpp"
+#include "util.hpp"
 
 std::map<std::string, std::vector<hookFuncData>> hooks;
 struct hookLoadData
@@ -15,7 +16,7 @@ namespace plugin
         std::string PLUGIN_EXT = D_PLUGIN_EXT;
         if (config::has("a4b4f6570652ea8d30432c450a231918"))
         {
-            PLUGIN_EXT = config::get("a4b4f6570652ea8d30432c450a231918");
+            PLUGIN_EXT = util::resolve_value(config::get("a4b4f6570652ea8d30432c450a231918"));
         }
         std::filesystem::path pluginDir = util::ghcd_user_dir / "plugins";
         for (const auto &tmp : std::filesystem::directory_iterator(pluginDir))

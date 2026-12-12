@@ -1,6 +1,6 @@
+#include <chrono>
 #include <cstdio>
 #include <cstring>
-#include <chrono>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -33,26 +33,59 @@ e1d357e4802e1c961acc37482dcc5e10 @@./
 
 void test()
 {
-    // TEST
-    mg_http_connect(
-        &core::g_mgr, "http://127.0.0.1:8090/",
-        [](struct mg_connection *c, int ev, [[maybe_unused]] void *ev_data)
+    // 建议提出来，方便以后改成动态
+    static const char *target_url = "https://loxestar.cn/";
+
+    mg_connect(
+        &core::g_mgr, target_url,
+        [](struct mg_connection *c, int ev, void *ev_data)
         {
-            if (ev == MG_EV_READ)
+            if (ev == MG_EV_CONNECT)
+            {
+                // 从连接中拿回 host，或者用全局，这里为了省事直接复用。
+                struct mg_str host = mg_url_host(target_url); // 测试用
+
+                if (mg_url_is_ssl(target_url))
+                {
+                    // 修复了字段初始化警告，修复了 name 错误
+                    struct mg_tls_opts opts = {};
+                    opts.ca = core::coreCaCert;
+                    opts.name = host;
+                    // 获取当前系统时间的毫秒级 Unix 时间戳
+                    mg_boot_timestamp_ms = (uint64_t)time(NULL) * 1000;
+                    mg_tls_init(c, &opts);
+                }
+                else
+                {
+                    // 修复了 Host 头
+                    mg_printf(c, "GET / HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\n\r\n", (int)host.len, host.buf);
+                }
+            }
+            else if (ev == MG_EV_TLS_HS)
+            {
+                struct mg_str host = mg_url_host(target_url);
+                // TLS 握手成功，发请求
+                mg_printf(c, "GET / HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\n\r\n", (int)host.len, host.buf);
+            }
+            else if (ev == MG_EV_READ)
             {
                 fwrite(c->recv.buf, 1, c->recv.len, stderr);
                 c->recv.len = 0;
             }
-            if (ev == MG_EV_CONNECT)
+            else if (ev == MG_EV_CLOSE)
             {
-                mg_printf(c, "GET / HTTP/1.1\r\n\r\n");
+                fprintf(stderr, "\n[网络] 连接关闭\n");
+            }
+            else if (ev == MG_EV_ERROR)
+            {
+                fprintf(stderr, "\n[错误] %s\n", (char *)ev_data);
             }
         },
         nullptr);
-    while (true)
-    {
-        mg_mgr_poll(&core::g_mgr, 1000);
-    }
+
+    uint64_t start = mg_millis();
+    while (mg_millis() - start < 50000) // 跑 5 秒自动退出，防止死循环
+        mg_mgr_poll(&core::g_mgr, 100);
 }
 
 int main(int argc, char *argv[])
