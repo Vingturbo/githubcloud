@@ -52,9 +52,9 @@ namespace cli
     {
         std::string name;                    // 长名字
         std::vector<std::string> compatible; // 兼容列表
-        std::string reg_key;                 // 冲突检测：存入哪个 Key 以检查是否重复注册
-        std::string opt;                     // 参数消费：需要参数时，把参数存到这个 Key
-        std::string ebl_cfg;                 // 特殊行为：触发时，存入这个固定值
+        std::string reg_key;                 // 冲突检测
+        std::string opt;                     // 参数消费
+        std::string ebl_cfg;                 // 特殊行为
     };
 
 #define _OPT_CLASS "751d01cb8d7a2fc8a2884fd97530a127"

@@ -19,4 +19,5 @@ namespace core
     extern mg_mgr g_mgr;
     extern struct mg_str coreCaCert;
     void coreInit();
+    
 }

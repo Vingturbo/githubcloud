@@ -1,7 +1,9 @@
 #include "util.hpp"
+#include "../lib/mongoose/mongoose.h"
 #include "../lib/monocypher/monocypher.h"
 #include "cds.hpp"
 #include "config.hpp"
+#include "core.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -110,9 +112,86 @@ namespace util
         std::cerr << util::resolve_value(config::get(message_id)) << std::endl;
     }
 
-    void load_online_config([[maybe_unused]] const std::string &online_config_URL)
+    void load_online_config(const std::string &online_config_URL)
     {
         // TODO: 实现 file:// / data: / http(s):// 加载
+        if (online_config_URL.starts_with("data:"))
+        {
+            std::string raw_data = online_config_URL.substr(online_config_URL.find(',') + 1);
+            if (online_config_URL.substr(0, online_config_URL.find(',')).find(";base64") != std::string::npos)
+            {
+                std::string Db64;
+                Db64.resize(raw_data.size() / 4 * 3 + 1);
+                Db64.resize(mg_base64_decode(raw_data.c_str(), raw_data.size(), (char *)Db64.data(), Db64.size()));
+                config::parse_ksv_string(Db64);
+            }
+            else
+            {
+                config::parse_ksv_string(raw_data);
+            }
+        }
+        else if (online_config_URL.starts_with("file://"))
+        {
+            std::string file_path = online_config_URL.substr(7);
+            std::ifstream file(file_path, std::ios::binary);
+            if (file)
+            {
+                std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+                config::parse_ksv_string(content);
+            }
+        }
+        else
+        {
+            struct mg_mgr tmp_mgr;
+            mg_mgr_init(&tmp_mgr);
+            uint8_t httped = 0;
+            static std::string URLneibudeshiqingjiushizheyangde = online_config_URL;
+            mg_http_connect(
+                &tmp_mgr, online_config_URL.c_str(),
+                [](mg_connection *c, int ev, void *ev_data)
+                {
+                    struct mg_str host = mg_url_host(URLneibudeshiqingjiushizheyangde.c_str());
+                    struct mg_str uri = mg_str_s(mg_url_uri(URLneibudeshiqingjiushizheyangde.c_str()));
+                    if (ev == MG_EV_CONNECT)
+                    {
+                        if (c->is_tls)
+                        {
+                            struct mg_tls_opts opts = {};
+                            opts.ca = core::coreCaCert;
+                            opts.name = host;
+                            mg_boot_timestamp_ms = (uint64_t)time(NULL) * 1000;
+                            mg_tls_init(c, &opts);
+                        }
+                        else
+                        {
+                            mg_printf(c, "GET %.*s HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\nUser-Agent: GHCD/1.0\r\n\r\n", (int)uri.len,
+                                      uri.buf, (int)host.len, host.buf);
+                        }
+                    }
+                    else if (ev == MG_EV_TLS_HS)
+                    {
+                        mg_printf(c, "GET %.*s HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\nUser-Agent: GHCD/1.0\r\n\r\n", (int)uri.len,
+                                  uri.buf, (int)host.len, host.buf);
+                    }
+                    else if (ev == MG_EV_HTTP_MSG)
+                    {
+                        auto *hm = (struct mg_http_message *)ev_data;
+                        std::string content(hm->body.buf, hm->body.len);
+                        config::parse_ksv_string(content);
+                        *(uint8_t *)c->fn_data = 1;
+                    }
+                    else if (ev == MG_EV_CLOSE)
+                    {
+                        *(uint8_t *)c->fn_data = 1;
+                    }
+                },
+                &httped);
+            while (!httped)
+            {
+                mg_mgr_poll(&tmp_mgr, 100);
+            }
+            mg_mgr_free(&tmp_mgr);
+        }
     }
 
     void debug_log(const std::string &message)
@@ -185,10 +264,12 @@ namespace util
         // 加载配置文件
         std::ifstream system_config_file(
             system_config_path); // Linux下/etc/ghcd/system.ksv;Windows下C:\ProgramData\ghcd\system.ksv    系统级配置
-        std::ifstream user_config_file(user_config_path); // Linux下~/.config/ghcd/user.ksv,或者$xdg_CONFIG_HOME/ghcd/user.ksv;windows下C:\Users\<username>\AppData\Local\ghcd\user.ksv
-                                                          // 用户配置
-        std::ifstream place_local_index_file(place_local_index); // Linux下~/.config/ghcd/place.cds,或者$xdg_CONFIG_HOME/ghcd/place.cds;windows下C:\Users\<username>\AppData\Local\ghcd\place.cds
-                                                                 // 分区配置文件的索引文件
+        std::ifstream user_config_file(
+            user_config_path); // Linux下~/.config/ghcd/user.ksv,或者$xdg_CONFIG_HOME/ghcd/user.ksv;windows下C:\Users\<username>\AppData\Local\ghcd\user.ksv
+                               // 用户配置
+        std::ifstream place_local_index_file(
+            place_local_index); // Linux下~/.config/ghcd/place.cds,或者$xdg_CONFIG_HOME/ghcd/place.cds;windows下C:\Users\<username>\AppData\Local\ghcd\place.cds
+                                // 分区配置文件的索引文件
         std::string system_config_content((std::istreambuf_iterator<char>(system_config_file)),
                                           std::istreambuf_iterator<char>());
         user_config_content =
@@ -201,9 +282,10 @@ namespace util
         if (cds::fetch(place_cds_node, {"place_name_index_list",
                                         resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) == "enabled")
         {
-            place_config_path = place_root / resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b")) /
-                                "place.ksv"; // Linux下~/.ghcd/place/<place_name>/place.ksv;windows下C:\Users\<username>\.ghcd\place\<place_name>\place.ksv
-                                             // 分区配置文件
+            place_config_path =
+                place_root / resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b")) /
+                "place.ksv"; // Linux下~/.ghcd/place/<place_name>/place.ksv;windows下C:\Users\<username>\.ghcd\place\<place_name>\place.ksv
+                             // 分区配置文件
             std::ifstream place_config_file(place_config_path);
             place_config_content =
                 std::string((std::istreambuf_iterator<char>(place_config_file)), std::istreambuf_iterator<char>());
