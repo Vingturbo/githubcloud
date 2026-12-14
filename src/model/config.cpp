@@ -1,4 +1,6 @@
 #include "config.hpp"
+#include "util.hpp"
+#include <cstdio>
 #include <iostream>
 #include <sstream>
 
@@ -8,14 +10,22 @@ namespace config
 {
     void set(const std::string &key, const std::string &value, const uint8_t level)
     {
+        // char s[5] = "255";
+        // int f = sprintf(s, "%d", (int)level);
+        // std::string g(s, f);
+        // util::debug_log("hava try set value of \"" + key + "\" is \"" + value + "\" level is " + g);
+        util::debugLogPrintf(60 + key.length() + value.length(), "Config I/O: have try set value of \"%s\" is \"%s\" level is %d",
+                             key.c_str(), value.c_str(), level);
         if (key.length() != 32)
             return;
         if (!has(key) || g_config[key].configLevel <= level)
             g_config[key].configValue = value, g_config[key].configLevel = level;
     }
 
-    std::string get(const std::string &key, const std::string &default_value)
+    std::string get(const std::string &key, const std::string &default_value, const uint8_t status)
     {
+        if (status)
+            util::debug_log("Config I/O: hava try fetch key is \"" + key + "\" default value is \"" + default_value + "\"");
         auto it = g_config.find(key);
         if (it != g_config.end())
         {

@@ -10,8 +10,7 @@ struct configItem
 };
 
 // 声明全局配置 Map
-extern std::map<std::string, configItem>
-    g_config;
+extern std::map<std::string, configItem> g_config;
 
 // 一些好用的工具函数声明
 namespace config
@@ -20,7 +19,7 @@ namespace config
     void set(const std::string &key, const std::string &value, const uint8_t level = 127);
 
     // 获取配置，如果不存在则返回默认值
-    std::string get(const std::string &key, const std::string &default_value = "");
+    std::string get(const std::string &key, const std::string &default_value = "", const uint8_t status = 1);
 
     // 检查某个键是否被“注册”（存在）
     bool has(const std::string &key);

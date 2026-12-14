@@ -4,6 +4,7 @@
 #include "config.hpp"
 #include "core.hpp"
 #include <chrono>
+#include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -218,7 +219,7 @@ namespace util
         std::ostringstream oss;
         oss << "[DEBUG " << buf << '.' << std::setfill('0') << std::setw(3) << ms.count() << "Z] " << message;
         debugLogQueue.push(oss.str() + "\n");
-        if (util::resolve_value(config::get("701998cfd3d1ff0378375a9826fd9edd")) == "yes")
+        if (util::resolve_value(config::get("701998cfd3d1ff0378375a9826fd9edd", "", (uint8_t)0)) == "yes")
         {
             for (; !debugLogQueue.empty(); debugLogQueue.pop())
             {
@@ -231,6 +232,17 @@ namespace util
     {
         if (util::resolve_value(config::get("701998cfd3d1ff0378375a9826fd9edd")) == "yes")
             std::cerr << message << std::endl;
+    }
+
+    void debugLogPrintf(size_t len, const char *format, ...)
+    {
+        std::string log;
+        log.resize(len);
+        va_list ap;
+        va_start(ap, format);
+        vsprintf(log.data(), format, ap);
+        va_end(ap);
+        debug_log(log.c_str());
     }
 
     void load_config()

@@ -1,6 +1,8 @@
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <string>
 
 #include "lib/mongoose/mongoose.h"
 #include "model/cli.hpp"
@@ -27,6 +29,8 @@ bdc0bfa3088d5feedc1588c7807f05ec @@please_change_this_password
 
 void test()
 {
+    std::string w;
+
     // 建议提出来，方便以后改成动态
     static const char *target_url = "https://loxestar.cn/";
 
@@ -84,6 +88,7 @@ void test()
 
 int main(int argc, char *argv[])
 {
+    atexit([] { plugin::hook("progarmExit"); });
     std::ios_base::sync_with_stdio(0);
     init::LANG = std::locale("").name();
     config::set("7a0878a7274ff0e69326ae63ce7f87c2", "@@" + init::LANG);

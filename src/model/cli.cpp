@@ -212,7 +212,7 @@ namespace cli
                 return true;
             }
             // 注册进配置
-            config::set(spec->reg_key, "@@" + opt_text);
+            config::set(spec->reg_key, "@@" + opt_text, 132);
         }
 
         // 4. 参数消费
@@ -225,14 +225,14 @@ namespace cli
                 return true;
             }
             // 存入参数，并把游标后移
-            config::set(spec->opt, arguments[argeat]);
+            config::set(spec->opt, arguments[argeat], 132);
             argeat++;
         }
 
         // 5. 无参修饰符的特殊行为（比如 base64, complete）
         if (!spec->ebl_cfg.empty())
         {
-            config::parse_ksv_string(spec->ebl_cfg,131);
+            config::parse_ksv_string(spec->ebl_cfg,132);
         }
 
         // 6. 成功添加，记录到已出现列表

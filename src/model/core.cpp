@@ -2,6 +2,7 @@
 #include "caCert.hpp"
 #include "util.hpp"
 #include <cstddef>
+#include <string>
 
 namespace core
 {
@@ -10,7 +11,7 @@ namespace core
     void coreInit()
     {
         // mg_log_set(MG_LL_VERBOSE);
-        mg_log_set(MG_LL_NONE);
+        mg_log_set(std::stoi(util::configFetch("ad028feb7dcae3ff3257d38044766bc0", "0")));
         mg_mgr_init(&g_mgr);
 
         std::filesystem::path dcaPATH = util::ghcd_user_dir / "GHCDcaCert.pem";
