@@ -1,6 +1,5 @@
 #include "util.hpp"
 #include "../lib/mongoose/mongoose.h"
-#include "../lib/monocypher/monocypher.h"
 #include "cds.hpp"
 #include "config.hpp"
 #include "core.hpp"
@@ -123,11 +122,11 @@ namespace util
                 std::string Db64;
                 Db64.resize(raw_data.size() / 4 * 3 + 1);
                 Db64.resize(mg_base64_decode(raw_data.c_str(), raw_data.size(), (char *)Db64.data(), Db64.size()));
-                config::parse_ksv_string(Db64);
+                config::parse_ksv_string(Db64, 131);
             }
             else
             {
-                config::parse_ksv_string(raw_data);
+                config::parse_ksv_string(raw_data, 131);
             }
         }
         else if (online_config_URL.starts_with("file://"))
@@ -137,7 +136,7 @@ namespace util
             if (file)
             {
                 std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-                config::parse_ksv_string(content);
+                config::parse_ksv_string(content, 131);
             }
         }
         else
@@ -164,20 +163,23 @@ namespace util
                         }
                         else
                         {
-                            mg_printf(c, "GET %.*s HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\nUser-Agent: GHCD/1.0\r\n\r\n", (int)uri.len,
-                                      uri.buf, (int)host.len, host.buf);
+                            mg_printf(
+                                c,
+                                "GET %.*s HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\nUser-Agent: GHCD/1.0\r\n\r\n",
+                                (int)uri.len, uri.buf, (int)host.len, host.buf);
                         }
                     }
                     else if (ev == MG_EV_TLS_HS)
                     {
-                        mg_printf(c, "GET %.*s HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\nUser-Agent: GHCD/1.0\r\n\r\n", (int)uri.len,
-                                  uri.buf, (int)host.len, host.buf);
+                        mg_printf(
+                            c, "GET %.*s HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\nUser-Agent: GHCD/1.0\r\n\r\n",
+                            (int)uri.len, uri.buf, (int)host.len, host.buf);
                     }
                     else if (ev == MG_EV_HTTP_MSG)
                     {
                         auto *hm = (struct mg_http_message *)ev_data;
                         std::string content(hm->body.buf, hm->body.len);
-                        config::parse_ksv_string(content);
+                        config::parse_ksv_string(content, 131);
                         *(uint8_t *)c->fn_data = 1;
                     }
                     else if (ev == MG_EV_CLOSE)
@@ -255,12 +257,6 @@ namespace util
         auto place_root = std::filesystem::path(getenv("HOME")) / ".ghcd" / "place";
         ghcd_user_dir = std::filesystem::path(getenv("HOME")) / ".ghcd";
 #endif
-        // 加载i18n文件
-        std::ifstream i18n_file(
-            i18n_file_path /
-            (util::resolve_value(config::get("7a0878a7274ff0e69326ae63ce7f87c2", "@@zh_CN.utf8")) + ".i18n.ksv"));
-        std::string i18n_config((std::istreambuf_iterator<char>(i18n_file)), std::istreambuf_iterator<char>());
-        config::parse_ksv_string(i18n_config);
         // 加载配置文件
         std::ifstream system_config_file(
             system_config_path); // Linux下/etc/ghcd/system.ksv;Windows下C:\ProgramData\ghcd\system.ksv    系统级配置
@@ -276,8 +272,8 @@ namespace util
             std::string((std::istreambuf_iterator<char>(user_config_file)), std::istreambuf_iterator<char>());
         place_local_index_content =
             std::string((std::istreambuf_iterator<char>(place_local_index_file)), std::istreambuf_iterator<char>());
-        config::parse_ksv_string(system_config_content);
-        config::parse_ksv_string(user_config_content);
+        config::parse_ksv_string(system_config_content, 128);
+        config::parse_ksv_string(user_config_content, 129);
         cds::load(place_cds_node, place_local_index_content); // 加载分区索引文件
         if (cds::fetch(place_cds_node, {"place_name_index_list",
                                         resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) == "enabled")
@@ -289,7 +285,19 @@ namespace util
             std::ifstream place_config_file(place_config_path);
             place_config_content =
                 std::string((std::istreambuf_iterator<char>(place_config_file)), std::istreambuf_iterator<char>());
-            config::parse_ksv_string(place_config_content);
+            config::parse_ksv_string(place_config_content, 130);
         }
+
+        // 加载i18n文件
+        std::ifstream i18n_file(
+            i18n_file_path /
+            (util::resolve_value(config::get("7a0878a7274ff0e69326ae63ce7f87c2", "@@zh_CN.utf8")) + ".i18n.ksv"));
+        std::string i18n_config((std::istreambuf_iterator<char>(i18n_file)), std::istreambuf_iterator<char>());
+        config::parse_ksv_string(i18n_config, 125);
+    }
+
+    std::string configFetch(const std::string &key, const std::string &dv)
+    {
+        return resolve_value(config::get(key, "@@" + dv));
     }
 } // namespace util

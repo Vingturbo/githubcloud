@@ -13,7 +13,8 @@ namespace core
         mg_log_set(MG_LL_NONE);
         mg_mgr_init(&g_mgr);
 
-        std::filesystem::path caPATH = util::ghcd_user_dir / "GHCDcaCert.pem";
+        std::filesystem::path dcaPATH = util::ghcd_user_dir / "GHCDcaCert.pem";
+        std::string caPATH = util::configFetch("43a3bc526460ff2e5c1a3ffb7f4ad5ff", dcaPATH);
         std::ifstream caFile(caPATH, std::ios::binary);
         if (caFile)
         {

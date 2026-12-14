@@ -1,17 +1,17 @@
 #include "config.hpp"
 #include <iostream>
-#include <iomanip>
 #include <sstream>
 
-std::map<std::string, std::string> g_config;
+std::map<std::string, configItem> g_config;
 
 namespace config
 {
-    void set(const std::string &key, const std::string &value)
+    void set(const std::string &key, const std::string &value, const uint8_t level)
     {
         if (key.length() != 32)
             return;
-        g_config[key] = value;
+        if (!has(key) || g_config[key].configLevel <= level)
+            g_config[key].configValue = value, g_config[key].configLevel = level;
     }
 
     std::string get(const std::string &key, const std::string &default_value)
@@ -19,7 +19,7 @@ namespace config
         auto it = g_config.find(key);
         if (it != g_config.end())
         {
-            return it->second;
+            return it->second.configValue;
         }
         return default_value;
     }
@@ -33,11 +33,11 @@ namespace config
     {
         for (const auto &[key, value] : g_config)
         {
-            std::cerr << key << " " << value << "\n";
+            std::cerr << key << " " << value.configValue << "\n";
         }
     }
 
-    void parse_ksv_string(const std::string &content)
+    void parse_ksv_string(const std::string &content, const uint8_t level)
     {
         std::istringstream stream(content);
         std::string line;
@@ -51,7 +51,7 @@ namespace config
                 continue;
             if (line[33] != '@')
                 continue;
-            set(line.substr(0, 32), line.substr(33));
+            set(line.substr(0, 32), line.substr(33), level);
         }
     }
-}
+} // namespace config

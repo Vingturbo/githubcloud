@@ -1,17 +1,12 @@
-#include <chrono>
 #include <cstdio>
 #include <cstring>
-#include <fstream>
 #include <iostream>
-#include <sstream>
-#include <string_view>
 
 #include "lib/mongoose/mongoose.h"
-#include "model/cds.hpp"
 #include "model/cli.hpp"
 #include "model/config.hpp"
 #include "model/core.hpp"
-#include "model/desktop.hpp"
+// #include "model/desktop.hpp"
 #include "model/init.hpp"
 #include "model/plugin.hpp"
 #include "model/util.hpp"
@@ -28,7 +23,6 @@ eddeb0cca6c84cffa12b5a7fb2900055 @@参数数量不匹配
 // 默认配置参数
 std::string d_config = R"(
 bdc0bfa3088d5feedc1588c7807f05ec @@please_change_this_password
-e1d357e4802e1c961acc37482dcc5e10 @@./
 )";
 
 void test()
@@ -90,9 +84,10 @@ void test()
 
 int main(int argc, char *argv[])
 {
+    std::ios_base::sync_with_stdio(0);
     init::LANG = std::locale("").name();
     config::set("7a0878a7274ff0e69326ae63ce7f87c2", "@@" + init::LANG);
-    config::parse_ksv_string(i18n_config);
+    config::parse_ksv_string(i18n_config, 125);
     config::parse_ksv_string(d_config);
     util::load_config();
     core::coreInit();
@@ -103,12 +98,13 @@ int main(int argc, char *argv[])
         if (strcmp(argv[argc - 1], "--web") == 0)
         {
             plugin::hook("intoWebMode");
-            std::cout << "Web mode is not implemented yet." << std::endl;
+            std::cerr << "Web mode is not implemented yet." << std::endl;
         }
         else if (strcmp(argv[argc - 1], "--desktop") == 0)
         {
             plugin::hook("intoDesktopMode");
-            desktop_main();
+            // desktop_main();
+            std::cerr << "Desktop mode is not implemented yet." << std::endl;
         }
         else if (strcmp(argv[argc - 1], "--test") == 0)
         {

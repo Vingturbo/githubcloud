@@ -22,4 +22,5 @@ namespace util
     void debug_log(const std::string &message);
     void debug_print(const std::string &message);
     void load_config();
+    std::string configFetch(const std::string &key, const std::string &dv = "");
 } // namespace util

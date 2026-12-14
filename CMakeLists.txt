@@ -40,11 +40,11 @@ add_subdirectory(src/lib/fltk EXCLUDE_FROM_ALL)
 add_executable(ghcd ${SOURCES})
 
 # 链接 FLTK
-target_link_libraries(ghcd PRIVATE
-    fltk::images
-    fltk::gl
-    fltk::forms
-)
+# target_link_libraries(ghcd PRIVATE
+#     fltk::images
+#     fltk::gl
+#     fltk::forms
+# )
 
 target_compile_definitions(ghcd PRIVATE
     MG_TLS=MG_TLS_BUILTIN
@@ -63,6 +63,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel" OR CMAKE_BUILD_TYPE STREQUAL "Release"
         -fdata-sections
         -fvisibility=hidden
         -fPIC
+        -static
+        --static
     )
 
     target_link_options(ghcd PRIVATE

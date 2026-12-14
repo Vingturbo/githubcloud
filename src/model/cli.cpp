@@ -1,50 +1,47 @@
-#include "init.hpp"
 #include "cli.hpp"
 #include "config.hpp"
+#include "init.hpp"
 #include "util.hpp"
-#include "plugin.hpp"
 #include <iostream>
-#include <vector>
 #include <map>
 #include <string>
-#include <string_view>
+#include <vector>
 
 namespace cli
 {
-    std::map<std::string, std::string> options_label = {
-        // 开关类
-        {"I", "internet"},
-        {"L", "local"},
-        {"C", "config"},
-        {"S", "share"},
-        {"O", "other"},
-        {"P", "place"},
-        {"V", "version"},
-        // 主开关
-        {"u", "upload"},
-        {"d", "download"},
-        {"s", "search"},
-        {"v", "view"},
-        {"c", "create"},
-        {"f", "fetch"},
-        {"h", "help"},
-        {"m", "my-config-set"},
-        {"g", "global-config-set"},
-        {"r", "restore"},
-        {"a", "add"},
-        {"w", "use"},
-        {"x", "remove"},
-        {"l", "link"},
-        // 修饰开关
-        {"o", "out"},
-        {"p", "password"},
-        {"n", "name"},
-        {"k", "key"},
-        {"b", "base64"},
-        {"t", "timestamp"},
-        // 即时开关
-        {"i", "include-online-config"},
-        {"j", "jump-config"}};
+    std::map<std::string, std::string> options_label = {// 开关类
+                                                        {"I", "internet"},
+                                                        {"L", "local"},
+                                                        {"C", "config"},
+                                                        {"S", "share"},
+                                                        {"O", "other"},
+                                                        {"P", "place"},
+                                                        // 主开关
+                                                        {"V", "version"},
+                                                        {"u", "upload"},
+                                                        {"d", "download"},
+                                                        {"s", "search"},
+                                                        {"v", "view"},
+                                                        {"c", "create"},
+                                                        {"f", "fetch"},
+                                                        {"h", "help"},
+                                                        {"m", "my-config-set"},
+                                                        {"g", "global-config-set"},
+                                                        {"r", "restore"},
+                                                        {"a", "add"},
+                                                        {"w", "use"},
+                                                        {"x", "remove"},
+                                                        {"l", "link"},
+                                                        // 修饰开关
+                                                        {"o", "out"},
+                                                        {"p", "password"},
+                                                        {"n", "name"},
+                                                        {"k", "key"},
+                                                        {"b", "base64"},
+                                                        {"t", "timestamp"},
+                                                        // 即时开关
+                                                        {"i", "include-online-config"},
+                                                        {"j", "jump-config"}};
     std::vector<std::string> options;
     std::vector<std::string> arguments;
 
@@ -64,7 +61,11 @@ namespace cli
     std::vector<OptionSpec> OptDef = {
         // ================= 开关类 (注册 _OPT_CLASS) =================
         // 类必须包含所有它允许的主开关，以及主开关衍生出来的修饰符
-        {"internet", {"internet", "upload", "download", "search", "out", "password", "name", "base64"}, _OPT_CLASS, "", ""},
+        {"internet",
+         {"internet", "upload", "download", "search", "out", "password", "name", "base64"},
+         _OPT_CLASS,
+         "",
+         ""},
         {"local", {"local", "search", "view", "restore", "base64", "key", "out", "timestamp"}, _OPT_CLASS, "", ""},
         {"config", {"config", "my-config-set", "global-config-set", "view"}, _OPT_CLASS, "", ""},
         {"share", {"share", "create", "fetch", "password", "out"}, _OPT_CLASS, "", ""},
@@ -91,14 +92,31 @@ namespace cli
 
         // ================= 修饰符 (消费参数) =================
         // 修饰符必须包含：自己、它允许伴随的主开关、该主开关下的操作类、以及其他可共存的修饰符
-        {"out", {"out", "download", "fetch", "restore", "internet", "password", "base64", "local", "key", "timestamp", "share"}, "", "e1d357e4802e1c961acc37482dcc5e10", ""},
-        {"password", {"password", "upload", "download", "create", "internet", "base64", "out", "share"}, "", "bdc0bfa3088d5feedc1588c7807f05ec", ""},
+        {"out",
+         {"out", "download", "fetch", "restore", "internet", "password", "base64", "local", "key", "timestamp",
+          "share"},
+         "",
+         "e1d357e4802e1c961acc37482dcc5e10",
+         ""},
+        {"password",
+         {"password", "upload", "download", "create", "internet", "base64", "out", "share"},
+         "",
+         "bdc0bfa3088d5feedc1588c7807f05ec",
+         ""},
         {"name", {"name", "upload", "internet", "base64"}, "", "d2e2560089221ad15d2ec113e2f5b599", ""},
         {"key", {"key", "restore", "local", "timestamp", "base64", "out"}, "", "be3a7f9bfab0c26117cb25935df0fc8c", ""},
-        {"timestamp", {"timestamp", "restore", "local", "key", "base64", "out"}, "", "0c6482892e9df6505c8de1eabca68266", ""},
+        {"timestamp",
+         {"timestamp", "restore", "local", "key", "base64", "out"},
+         "",
+         "0c6482892e9df6505c8de1eabca68266",
+         ""},
 
         // ================= 无参修饰符 (传入 ebl_cfg) =================
-        {"base64", {"base64", "upload", "restore", "internet", "password", "name", "out", "local", "key", "timestamp"}, "", "", "e3656dd18b1456b33344ed264a27bf5c @@yes"}};
+        {"base64",
+         {"base64", "upload", "restore", "internet", "password", "name", "out", "local", "key", "timestamp"},
+         "",
+         "",
+         "e3656dd18b1456b33344ed264a27bf5c @@yes"}};
     /*
     #undef _OPT_CLASS
     #undef _MAIN_OPT
@@ -110,7 +128,7 @@ namespace cli
 
     class OPT_USE
     {
-    public:
+      public:
         void other_use()
         {
             if (util::resolve_value(config::get(_MAIN_OPT)) == "fetch")
@@ -121,10 +139,12 @@ namespace cli
                 }
                 else if (util::resolve_value(config::get(_MAIN_OPT_ARG)).substr(0, 8) == "printopt")
                 {
-                    std::string class_opt_use_temp_91de27d37ac04464d4f8fd53afd0c2bc = config::get("91de27d37ac04464d4f8fd53afd0c2bc", "@@no");
+                    std::string class_opt_use_temp_91de27d37ac04464d4f8fd53afd0c2bc =
+                        config::get("91de27d37ac04464d4f8fd53afd0c2bc", "@@no");
                     config::set("91de27d37ac04464d4f8fd53afd0c2bc", "@@yes");
                     std::cerr << util::resolve_value(config::get(_MAIN_OPT_ARG).substr(10)) << std::endl;
-                    config::set("91de27d37ac04464d4f8fd53afd0c2bc", class_opt_use_temp_91de27d37ac04464d4f8fd53afd0c2bc);
+                    config::set("91de27d37ac04464d4f8fd53afd0c2bc",
+                                class_opt_use_temp_91de27d37ac04464d4f8fd53afd0c2bc);
                 }
             }
         }
@@ -212,7 +232,7 @@ namespace cli
         // 5. 无参修饰符的特殊行为（比如 base64, complete）
         if (!spec->ebl_cfg.empty())
         {
-            config::parse_ksv_string(spec->ebl_cfg);
+            config::parse_ksv_string(spec->ebl_cfg,131);
         }
 
         // 6. 成功添加，记录到已出现列表
@@ -279,7 +299,7 @@ namespace cli
         {
             if (i == "jump-config")
             {
-                config::parse_ksv_string(util::resolve_value(arguments[argeat]));
+                config::parse_ksv_string(util::resolve_value(arguments[argeat]),131);
                 argeat++;
                 continue;
             }
@@ -358,4 +378,4 @@ namespace cli
             opt_use.other_use();
         }
     }
-}
+} // namespace cli
