@@ -299,7 +299,7 @@ namespace cli
         {
             if (i == "jump-config")
             {
-                config::parse_ksv_string(util::resolve_value(arguments[argeat]),131);
+                config::parse_ksv_string(util::resolve_value(arguments[argeat]),132);
                 argeat++;
                 continue;
             }

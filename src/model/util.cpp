@@ -123,11 +123,11 @@ namespace util
                 std::string Db64;
                 Db64.resize(raw_data.size() / 4 * 3 + 1);
                 Db64.resize(mg_base64_decode(raw_data.c_str(), raw_data.size(), (char *)Db64.data(), Db64.size()));
-                config::parse_ksv_string(Db64, 131);
+                config::parse_ksv_string(Db64, 132);
             }
             else
             {
-                config::parse_ksv_string(raw_data, 131);
+                config::parse_ksv_string(raw_data, 132);
             }
         }
         else if (online_config_URL.starts_with("file://"))
@@ -137,7 +137,7 @@ namespace util
             if (file)
             {
                 std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-                config::parse_ksv_string(content, 131);
+                config::parse_ksv_string(content, 132);
             }
         }
         else
@@ -180,7 +180,7 @@ namespace util
                     {
                         auto *hm = (struct mg_http_message *)ev_data;
                         std::string content(hm->body.buf, hm->body.len);
-                        config::parse_ksv_string(content, 131);
+                        config::parse_ksv_string(content, 132);
                         *(uint8_t *)c->fn_data = 1;
                     }
                     else if (ev == MG_EV_CLOSE)
@@ -234,14 +234,16 @@ namespace util
             std::cerr << message << std::endl;
     }
 
-    void debugLogPrintf(size_t len, const char *format, ...)
+    void debugLogPrintf(const char *format, ...)
     {
         std::string log;
-        log.resize(len);
-        va_list ap;
+        va_list ap, ap_copy;
         va_start(ap, format);
-        vsprintf(log.data(), format, ap);
+        va_copy(ap_copy, ap);
+        log.resize(vsnprintf(NULL, 0, format, ap)+1);
+        vsnprintf(log.data(), log.size(), format, ap_copy);
         va_end(ap);
+        va_end(ap_copy);
         debug_log(log.c_str());
     }
 

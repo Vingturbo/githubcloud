@@ -14,7 +14,7 @@ namespace config
         // int f = sprintf(s, "%d", (int)level);
         // std::string g(s, f);
         // util::debug_log("hava try set value of \"" + key + "\" is \"" + value + "\" level is " + g);
-        util::debugLogPrintf(60 + key.length() + value.length(), "Config I/O: have try set value of \"%s\" is \"%s\" level is %d",
+        util::debugLogPrintf("Config I/O: have try set value of \"%s\" is \"%s\" level is %d",
                              key.c_str(), value.c_str(), level);
         if (key.length() != 32)
             return;
