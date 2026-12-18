@@ -34,7 +34,7 @@ namespace config
         return default_value;
     }
 
-    bool has(const std::string &key)
+    uint8_t has(const std::string &key)
     {
         return g_config.find(key) != g_config.end();
     }

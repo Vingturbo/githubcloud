@@ -114,7 +114,6 @@ namespace util
 
     void load_online_config(const std::string &online_config_URL)
     {
-        // TODO: 实现 file:// / data: / http(s):// 加载
         if (online_config_URL.starts_with("data:"))
         {
             std::string raw_data = online_config_URL.substr(online_config_URL.find(',') + 1);
@@ -159,7 +158,6 @@ namespace util
                             struct mg_tls_opts opts = {};
                             opts.ca = core::coreCaCert;
                             opts.name = host;
-                            mg_boot_timestamp_ms = (uint64_t)time(NULL) * 1000;
                             mg_tls_init(c, &opts);
                         }
                         else
@@ -240,7 +238,7 @@ namespace util
         va_list ap, ap_copy;
         va_start(ap, format);
         va_copy(ap_copy, ap);
-        log.resize(vsnprintf(NULL, 0, format, ap)+1);
+        log.resize(vsnprintf(NULL, 0, format, ap) + 1);
         vsnprintf(log.data(), log.size(), format, ap_copy);
         va_end(ap);
         va_end(ap_copy);
@@ -271,6 +269,12 @@ namespace util
         auto place_root = std::filesystem::path(getenv("HOME")) / ".ghcd" / "place";
         ghcd_user_dir = std::filesystem::path(getenv("HOME")) / ".ghcd";
 #endif
+        debugLogPrintf("GHCD User Dir: %s", ghcd_user_dir.c_str());
+        debugLogPrintf("Config Root: %s", config_root.c_str());
+        debugLogPrintf("System Config File Path: %s", system_config_path.c_str());
+        debugLogPrintf("User Config File Path: %s", user_config_path.c_str());
+        debugLogPrintf("Profile Index File Path: %s", place_local_index.c_str());
+        debugLogPrintf("I18N File Root: %s", i18n_file_path.c_str());
         // 加载配置文件
         std::ifstream system_config_file(
             system_config_path); // Linux下/etc/ghcd/system.ksv;Windows下C:\ProgramData\ghcd\system.ksv    系统级配置
@@ -287,8 +291,17 @@ namespace util
         place_local_index_content =
             std::string((std::istreambuf_iterator<char>(place_local_index_file)), std::istreambuf_iterator<char>());
         config::parse_ksv_string(system_config_content, 128);
+        debugLogPrintf("--------System Config File Load Content--------");
+        debug_print(system_config_content);
+        debugLogPrintf("===============================================");
         config::parse_ksv_string(user_config_content, 129);
+        debugLogPrintf("--------User Config File Load Content--------");
+        debug_print(user_config_content);
+        debugLogPrintf("=============================================");
         cds::load(place_cds_node, place_local_index_content); // 加载分区索引文件
+        debugLogPrintf("--------Profile Index File Load Content--------");
+        debug_print(cds::get_cds_tree(place_cds_node));
+        debugLogPrintf("===============================================");
         if (cds::fetch(place_cds_node, {"place_name_index_list",
                                         resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) == "enabled")
         {
@@ -296,10 +309,14 @@ namespace util
                 place_root / resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b")) /
                 "place.ksv"; // Linux下~/.ghcd/place/<place_name>/place.ksv;windows下C:\Users\<username>\.ghcd\place\<place_name>\place.ksv
                              // 分区配置文件
+            debugLogPrintf("Profile Config File Path: %s", place_config_path.c_str());
             std::ifstream place_config_file(place_config_path);
             place_config_content =
                 std::string((std::istreambuf_iterator<char>(place_config_file)), std::istreambuf_iterator<char>());
             config::parse_ksv_string(place_config_content, 130);
+            debugLogPrintf("--------Profile Config File Load Content--------");
+            debug_print(place_config_content);
+            debugLogPrintf("================================================");
         }
 
         // 加载i18n文件
@@ -308,6 +325,9 @@ namespace util
             (util::resolve_value(config::get("7a0878a7274ff0e69326ae63ce7f87c2", "@@zh_CN.utf8")) + ".i18n.ksv"));
         std::string i18n_config((std::istreambuf_iterator<char>(i18n_file)), std::istreambuf_iterator<char>());
         config::parse_ksv_string(i18n_config, 125);
+        debugLogPrintf("--------I18N Config File Load Content--------");
+        debug_print(i18n_config);
+        debugLogPrintf("=============================================");
     }
 
     std::string configFetch(const std::string &key, const std::string &dv)

@@ -1,4 +1,5 @@
 #include "cds.hpp"
+#include <cstdint>
 
 namespace cds
 {
@@ -36,18 +37,18 @@ namespace cds
             // 2. 找空格，区分叶子/目录
             size_t space_pos = sstr.find(' ');
             std::string name, value;
-            bool is_leaf;
+            uint8_t is_leaf;
 
             if (space_pos == std::string::npos)
             {
                 // 没空格 → 目录
-                is_leaf = false;
+                is_leaf = 0;
                 name = sstr;
             }
             else
             {
                 // 有空格 → 叶子
-                is_leaf = true;
+                is_leaf = 1;
                 name = sstr.substr(0, space_pos);
                 value = sstr.substr(space_pos + 1);
             }

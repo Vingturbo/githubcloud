@@ -21,70 +21,24 @@ std::string i18n_config = R"(
 eddeb0cca6c84cffa12b5a7fb2900055 @@参数数量不匹配
 4efd85ff4db9a53546080c184278e100 @@缺失必须的开关类
 361aa96dff5d304d40317e2251140951 @@缺失必须的主开关
+2e113952d9a6a2c6055c61f2fd8777a2 @@您没有在配置键为"db2ada0e14dd97338dab6f0f0d4aec3f"提供您的GitHub用户/组织名或者提供的名字不正确
 )";
 // 默认配置参数
 std::string d_config = R"(
 bdc0bfa3088d5feedc1588c7807f05ec @@please_change_this_password
+91f93a9da97c61625800eb96b517d1e8 @@GHCD/1.0
+
+8c95c94e0ee5fb5f19eda3e2ba2c0934 @@yes
+ad028feb7dcae3ff3257d38044766bc0 @@4
 )";
 
+#ifdef __DEBUG__
 void test()
 {
-    std::string w;
-
-    // 建议提出来，方便以后改成动态
-    static const char *target_url = "https://loxestar.cn/";
-
-    mg_connect(
-        &core::g_mgr, target_url,
-        [](struct mg_connection *c, int ev, void *ev_data)
-        {
-            if (ev == MG_EV_CONNECT)
-            {
-                // 从连接中拿回 host，或者用全局，这里为了省事直接复用。
-                struct mg_str host = mg_url_host(target_url); // 测试用
-
-                if (mg_url_is_ssl(target_url))
-                {
-                    // 修复了字段初始化警告，修复了 name 错误
-                    struct mg_tls_opts opts = {};
-                    opts.ca = core::coreCaCert;
-                    opts.name = host;
-                    // 获取当前系统时间的毫秒级 Unix 时间戳
-                    mg_boot_timestamp_ms = (uint64_t)time(NULL) * 1000;
-                    mg_tls_init(c, &opts);
-                }
-                else
-                {
-                    // 修复了 Host 头
-                    mg_printf(c, "GET / HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\n\r\n", (int)host.len, host.buf);
-                }
-            }
-            else if (ev == MG_EV_TLS_HS)
-            {
-                struct mg_str host = mg_url_host(target_url);
-                // TLS 握手成功，发请求
-                mg_printf(c, "GET / HTTP/1.1\r\nHost: %.*s\r\nConnection: close\r\n\r\n", (int)host.len, host.buf);
-            }
-            else if (ev == MG_EV_READ)
-            {
-                fwrite(c->recv.buf, 1, c->recv.len, stderr);
-                c->recv.len = 0;
-            }
-            else if (ev == MG_EV_CLOSE)
-            {
-                fprintf(stderr, "\n[网络] 连接关闭\n");
-            }
-            else if (ev == MG_EV_ERROR)
-            {
-                fprintf(stderr, "\n[错误] %s\n", (char *)ev_data);
-            }
-        },
-        nullptr);
-
-    uint64_t start = mg_millis();
-    while (mg_millis() - start < 50000) // 跑 5 秒自动退出，防止死循环
-        mg_mgr_poll(&core::g_mgr, 100);
+#include "model/caCert.hpp"
+    mg_hexdump(caCertCharA, caCertCharA_len);
 }
+#endif
 
 int main(int argc, char *argv[])
 {
@@ -111,10 +65,14 @@ int main(int argc, char *argv[])
             // desktop_main();
             std::cerr << "Desktop mode is not implemented yet." << std::endl;
         }
+
+#ifdef __DEBUG__
         else if (strcmp(argv[argc - 1], "--test") == 0)
         {
             test();
         }
+#endif
+
         else
         {
             plugin::hook("intoCliMode");

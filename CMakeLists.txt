@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(ghcd VERSION 0.0.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -52,7 +53,7 @@ target_compile_definitions(ghcd PRIVATE
 )
 
 # 优化选项
-if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel" OR CMAKE_BUILD_TYPE STREQUAL "Release")
+if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel")
 
     target_compile_options(ghcd PRIVATE
         -Wall
@@ -71,7 +72,29 @@ if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel" OR CMAKE_BUILD_TYPE STREQUAL "Release"
     )
 endif()
 
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+
+    target_compile_options(ghcd PRIVATE
+        -Wall
+        -Wextra
+        -Werror
+        -ffunction-sections
+        -fdata-sections
+        -fvisibility=hidden
+        -fPIC
+    )
+
+    target_link_options(ghcd PRIVATE
+        -Wl,--gc-sections
+        -s
+    )
+endif()
+
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+
+    target_compile_definitions(ghcd PRIVATE
+        __DEBUG__
+    )
 
     target_compile_options(ghcd PRIVATE
         -Wall
@@ -80,9 +103,5 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
         -O0
         -g
         -fPIC
-    )
-
-    target_link_options(ghcd PRIVATE
-        -Wl,--gc-sections
     )
 endif()

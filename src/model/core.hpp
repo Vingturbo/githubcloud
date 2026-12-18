@@ -19,5 +19,6 @@ namespace core
     extern mg_mgr g_mgr;
     extern struct mg_str coreCaCert;
     void coreInit();
-    
+    std::string httpFetch(const char *url, const char *fmt, ...);
+    uint8_t repoHave();
 }

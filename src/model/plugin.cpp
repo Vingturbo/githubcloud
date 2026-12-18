@@ -1,5 +1,6 @@
 #include "plugin.hpp"
 #include "util.hpp"
+#include <filesystem>
 
 std::map<std::string, std::vector<hookFuncData>> hooks;
 struct hookLoadData
@@ -19,6 +20,8 @@ namespace plugin
             PLUGIN_EXT = util::resolve_value(config::get("a4b4f6570652ea8d30432c450a231918"));
         }
         std::filesystem::path pluginDir = util::ghcd_user_dir / "plugins";
+        if (!std::filesystem::is_directory(pluginDir))
+            return;
         for (const auto &tmp : std::filesystem::directory_iterator(pluginDir))
         {
             if (tmp.is_regular_file() && tmp.path().extension() == PLUGIN_EXT)

@@ -150,7 +150,7 @@ namespace cli
         }
     } opt_use;
 
-    bool _add_opt(std::string opt_text)
+    uint8_t _add_opt(std::string opt_text)
     {
         // 1. 查表：寻找该开关的定义
         const OptionSpec *spec = nullptr;
@@ -167,14 +167,14 @@ namespace cli
         if (!spec)
         {
             util::message_out("4ce3b19939d8cec5e725f8696a45e663");
-            return true;
+            return 1;
         }
 
         // 2. 兼容性无向图校验（求交集思想）
         // 遍历之前已经成功添加的开关，看看新开关在不在它们的兼容列表里
         for (const auto &existing_opt : options_have)
         {
-            bool found = false;
+            uint8_t found = 0;
             for (const auto &s : OptDef)
             {
                 if (s.name == existing_opt)
@@ -184,7 +184,7 @@ namespace cli
                     {
                         if (c == opt_text)
                         {
-                            found = true;
+                            found = 1;
                             break;
                         }
                     }
@@ -196,7 +196,7 @@ namespace cli
             if (!found)
             {
                 util::message_out("4ce3b19939d8cec5e725f8696a45e663");
-                return true;
+                return 1;
             }
         }
 
@@ -209,7 +209,7 @@ namespace cli
             if (util::resolve_value(existing) != opt_text)
             {
                 util::message_out("4ce3b19939d8cec5e725f8696a45e663");
-                return true;
+                return 1;
             }
             // 注册进配置
             config::set(spec->reg_key, "@@" + opt_text, 132);
@@ -222,7 +222,7 @@ namespace cli
             if (argeat >= arguments.size())
             {
                 util::message_out("eddeb0cca6c84cffa12b5a7fb2900055");
-                return true;
+                return 1;
             }
             // 存入参数，并把游标后移
             config::set(spec->opt, arguments[argeat], 132);
@@ -238,7 +238,7 @@ namespace cli
         // 6. 成功添加，记录到已出现列表
         options_have.push_back(opt_text);
 
-        return false;
+        return 0;
     }
 
     void cli_main(int argc, char *argv[])
@@ -341,7 +341,7 @@ namespace cli
         util::debug_log("--------config map--------");
         if (util::resolve_value(config::get("701998cfd3d1ff0378375a9826fd9edd")) == "yes")
             config::print_all();
-        util::debug_log("========config map========");
+        util::debug_log("==========================");
 
         if (argeat != arguments.size())
         {

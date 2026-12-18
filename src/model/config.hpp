@@ -22,7 +22,7 @@ namespace config
     std::string get(const std::string &key, const std::string &default_value = "", const uint8_t status = 1);
 
     // 检查某个键是否被“注册”（存在）
-    bool has(const std::string &key);
+    uint8_t has(const std::string &key);
 
     // 打印所有已注册的配置（给你的 -Op @@enable_config 用的）
     void print_all();
