@@ -26,15 +26,15 @@
 namespace util
 {
     std::filesystem::path user_config_path;
-    std::filesystem::path place_local_index;
-    std::filesystem::path place_config_path;
+    std::filesystem::path profile_local_index;
+    std::filesystem::path profile_config_path;
     std::filesystem::path ghcd_user_dir;
 
     std::string user_config_content;
-    std::string place_local_index_content;
-    std::string place_config_content;
+    std::string profile_local_index_content;
+    std::string profile_config_content;
 
-    cds::Root place_cds_node = cds::create();
+    cds::Root profile_cds_node = cds::create();
 
     std::map<std::string, std::string> bang_cache;
 
@@ -251,8 +251,8 @@ namespace util
         auto system_config_path = std::filesystem::path(getenv("ProgramData")) / "ghcd" / "system.ksv";
         auto i18n_file_path = std::filesystem::path(getenv("ProgramData")) / "ghcd" / "i18n";
         user_config_path = std::filesystem::path(getenv("LOCALAPPDATA")) / "ghcd" / "user.ksv";
-        place_local_index = std::filesystem::path(getenv("LOCALAPPDATA")) / "ghcd" / "place.cds";
-        auto place_root = std::filesystem::path(getenv("USERPROFILE")) / ".ghcd" / "place";
+        profile_local_index = std::filesystem::path(getenv("LOCALAPPDATA")) / "ghcd" / "profile.cds";
+        auto profile_root = std::filesystem::path(getenv("USERPROFILE")) / ".ghcd" / "profile";
         ghcd_user_dir = std::filesystem::path(getenv("USERPROFILE")) / ".ghcd";
 #else
         auto system_config_path = std::filesystem::path("/etc/ghcd/system.ksv");
@@ -265,15 +265,15 @@ namespace util
         else
             config_root = std::filesystem::path(home) / ".config";
         user_config_path = config_root / "ghcd" / "user.ksv";
-        place_local_index = config_root / "ghcd" / "place.cds";
-        auto place_root = std::filesystem::path(getenv("HOME")) / ".ghcd" / "place";
+        profile_local_index = config_root / "ghcd" / "profile.cds";
+        auto profile_root = std::filesystem::path(getenv("HOME")) / ".ghcd" / "profile";
         ghcd_user_dir = std::filesystem::path(getenv("HOME")) / ".ghcd";
 #endif
         debugLogPrintf("GHCD User Dir: %s", ghcd_user_dir.c_str());
         debugLogPrintf("Config Root: %s", config_root.c_str());
         debugLogPrintf("System Config File Path: %s", system_config_path.c_str());
         debugLogPrintf("User Config File Path: %s", user_config_path.c_str());
-        debugLogPrintf("Profile Index File Path: %s", place_local_index.c_str());
+        debugLogPrintf("Profile Index File Path: %s", profile_local_index.c_str());
         debugLogPrintf("I18N File Root: %s", i18n_file_path.c_str());
         // 加载配置文件
         std::ifstream system_config_file(
@@ -281,15 +281,15 @@ namespace util
         std::ifstream user_config_file(
             user_config_path); // Linux下~/.config/ghcd/user.ksv,或者$xdg_CONFIG_HOME/ghcd/user.ksv;windows下C:\Users\<username>\AppData\Local\ghcd\user.ksv
                                // 用户配置
-        std::ifstream place_local_index_file(
-            place_local_index); // Linux下~/.config/ghcd/place.cds,或者$xdg_CONFIG_HOME/ghcd/place.cds;windows下C:\Users\<username>\AppData\Local\ghcd\place.cds
+        std::ifstream profile_local_index_file(
+            profile_local_index); // Linux下~/.config/ghcd/profile.cds,或者$xdg_CONFIG_HOME/ghcd/profile.cds;windows下C:\Users\<username>\AppData\Local\ghcd\profile.cds
                                 // 分区配置文件的索引文件
         std::string system_config_content((std::istreambuf_iterator<char>(system_config_file)),
                                           std::istreambuf_iterator<char>());
         user_config_content =
             std::string((std::istreambuf_iterator<char>(user_config_file)), std::istreambuf_iterator<char>());
-        place_local_index_content =
-            std::string((std::istreambuf_iterator<char>(place_local_index_file)), std::istreambuf_iterator<char>());
+        profile_local_index_content =
+            std::string((std::istreambuf_iterator<char>(profile_local_index_file)), std::istreambuf_iterator<char>());
         config::parse_ksv_string(system_config_content, 128);
         debugLogPrintf("--------System Config File Load Content--------");
         debug_print(system_config_content);
@@ -298,24 +298,24 @@ namespace util
         debugLogPrintf("--------User Config File Load Content--------");
         debug_print(user_config_content);
         debugLogPrintf("=============================================");
-        cds::load(place_cds_node, place_local_index_content); // 加载分区索引文件
+        cds::load(profile_cds_node, profile_local_index_content); // 加载分区索引文件
         debugLogPrintf("--------Profile Index File Load Content--------");
-        debug_print(cds::get_cds_tree(place_cds_node));
+        debug_print(cds::get_cds_tree(profile_cds_node));
         debugLogPrintf("===============================================");
-        if (cds::fetch(place_cds_node, {"place_name_index_list",
+        if (cds::fetch(profile_cds_node, {"profile_name_index_list",
                                         resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) == "enabled")
         {
-            place_config_path =
-                place_root / resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b")) /
-                "place.ksv"; // Linux下~/.ghcd/place/<place_name>/place.ksv;windows下C:\Users\<username>\.ghcd\place\<place_name>\place.ksv
+            profile_config_path =
+                profile_root / resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b")) /
+                "profile.ksv"; // Linux下~/.ghcd/profile/<profile_name>/profile.ksv;windows下C:\Users\<username>\.ghcd\profile\<profile_name>\profile.ksv
                              // 分区配置文件
-            debugLogPrintf("Profile Config File Path: %s", place_config_path.c_str());
-            std::ifstream place_config_file(place_config_path);
-            place_config_content =
-                std::string((std::istreambuf_iterator<char>(place_config_file)), std::istreambuf_iterator<char>());
-            config::parse_ksv_string(place_config_content, 130);
+            debugLogPrintf("Profile Config File Path: %s", profile_config_path.c_str());
+            std::ifstream profile_config_file(profile_config_path);
+            profile_config_content =
+                std::string((std::istreambuf_iterator<char>(profile_config_file)), std::istreambuf_iterator<char>());
+            config::parse_ksv_string(profile_config_content, 130);
             debugLogPrintf("--------Profile Config File Load Content--------");
-            debug_print(place_config_content);
+            debug_print(profile_config_content);
             debugLogPrintf("================================================");
         }
 

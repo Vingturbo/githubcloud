@@ -6,14 +6,14 @@
 
 namespace util
 {
-    extern cds::Root place_cds_node;
+    extern cds::Root profile_cds_node;
     extern std::filesystem::path user_config_path;
-    extern std::filesystem::path place_local_index;
-    extern std::filesystem::path place_config_path;
+    extern std::filesystem::path profile_local_index;
+    extern std::filesystem::path profile_config_path;
     extern std::filesystem::path ghcd_user_dir;
     extern std::string user_config_content;
-    extern std::string place_local_index_content;
-    extern std::string place_config_content;
+    extern std::string profile_local_index_content;
+    extern std::string profile_config_content;
 
     std::string exec_command(const std::string &cmd);
     std::string resolve_value(const std::string &raw_val);
