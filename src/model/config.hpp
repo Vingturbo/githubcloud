@@ -27,4 +27,5 @@ namespace config
     // 打印所有已注册的配置（给你的 -Op @@enable_config 用的）
     void print_all();
     void parse_ksv_string(const std::string &content, const uint8_t level = 127);
+    std::string change_ksv_string(std::string &content, const std::string change_string);
 } // namespace config

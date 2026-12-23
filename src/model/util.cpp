@@ -283,7 +283,7 @@ namespace util
                                // 用户配置
         std::ifstream profile_local_index_file(
             profile_local_index); // Linux下~/.config/ghcd/profile.cds,或者$xdg_CONFIG_HOME/ghcd/profile.cds;windows下C:\Users\<username>\AppData\Local\ghcd\profile.cds
-                                // 分区配置文件的索引文件
+                                  // 分区配置文件的索引文件
         std::string system_config_content((std::istreambuf_iterator<char>(system_config_file)),
                                           std::istreambuf_iterator<char>());
         user_config_content =
@@ -303,12 +303,12 @@ namespace util
         debug_print(cds::get_cds_tree(profile_cds_node));
         debugLogPrintf("===============================================");
         if (cds::fetch(profile_cds_node, {"profile_name_index_list",
-                                        resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) == "enabled")
+                                          resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b"))}) == "enabled")
         {
             profile_config_path =
                 profile_root / resolve_value(config::get("bcf53b4b68691525f217aa8150dc6c6b")) /
                 "profile.ksv"; // Linux下~/.ghcd/profile/<profile_name>/profile.ksv;windows下C:\Users\<username>\.ghcd\profile\<profile_name>\profile.ksv
-                             // 分区配置文件
+                               // 分区配置文件
             debugLogPrintf("Profile Config File Path: %s", profile_config_path.c_str());
             std::ifstream profile_config_file(profile_config_path);
             profile_config_content =
@@ -333,5 +333,14 @@ namespace util
     std::string configFetch(const std::string &key, const std::string &dv)
     {
         return resolve_value(config::get(key, "@@" + dv));
+    }
+
+    void write_file(const std::filesystem::path &path, const std::string content)
+    {
+        std::error_code e;
+        std::filesystem::create_directories(path.parent_path(), e);
+        std::ofstream f(path, std::ios::binary);
+        f.write(content.data(), content.size());
+        f.flush();
     }
 } // namespace util

@@ -126,10 +126,10 @@ namespace cli
     std::vector<std::string> options_have;
     size_t argeat = 0;
 
-    class OPT_USE
+    void opt_use()
     {
-      public:
-        void other_use()
+        auto f = util::configFetch("751d01cb8d7a2fc8a2884fd97530a127");
+        if (f == "other")
         {
             if (util::resolve_value(config::get(_MAIN_OPT)) == "fetch")
             {
@@ -141,14 +141,36 @@ namespace cli
                 {
                     std::string class_opt_use_temp_91de27d37ac04464d4f8fd53afd0c2bc =
                         config::get("91de27d37ac04464d4f8fd53afd0c2bc", "@@no");
-                    config::set("91de27d37ac04464d4f8fd53afd0c2bc", "@@yes");
+                    config::set("91de27d37ac04464d4f8fd53afd0c2bc", "@@yes", 132);
                     std::cerr << util::resolve_value(config::get(_MAIN_OPT_ARG).substr(10)) << std::endl;
-                    config::set("91de27d37ac04464d4f8fd53afd0c2bc",
-                                class_opt_use_temp_91de27d37ac04464d4f8fd53afd0c2bc);
+                    config::set("91de27d37ac04464d4f8fd53afd0c2bc", class_opt_use_temp_91de27d37ac04464d4f8fd53afd0c2bc,
+                                132);
                 }
             }
         }
-    } opt_use;
+        else if (f == "config")
+        {
+            if (util::configFetch("96d12637105e2b0f518e06ebce6fbf85") == "my-config-set")
+            {
+                config::change_ksv_string(util::profile_config_content,
+                                          util::configFetch("47c99378cc29eb250bd790fc0bc74faa"));
+                config::parse_ksv_string(util::configFetch("47c99378cc29eb250bd790fc0bc74faa"), 132);
+                if (config::has("bcf53b4b68691525f217aa8150dc6c6b"))
+                    util::write_file(util::profile_config_path, util::profile_config_content);
+            }
+            else if (util::configFetch("96d12637105e2b0f518e06ebce6fbf85") == "global-config-set")
+            {
+                config::change_ksv_string(util::user_config_content,
+                                          util::configFetch("47c99378cc29eb250bd790fc0bc74faa"));
+                config::parse_ksv_string(util::configFetch("47c99378cc29eb250bd790fc0bc74faa"), 132);
+                util::write_file(util::user_config_path, util::user_config_content);
+            }
+            else if (util::configFetch("96d12637105e2b0f518e06ebce6fbf85") == "view")
+            {
+                std::cerr << util::configFetch(util::configFetch("47c99378cc29eb250bd790fc0bc74faa")) << std::endl;
+            }
+        }
+    }
 
     uint8_t _add_opt(std::string opt_text)
     {
@@ -232,7 +254,7 @@ namespace cli
         // 5. 无参修饰符的特殊行为（比如 base64, complete）
         if (!spec->ebl_cfg.empty())
         {
-            config::parse_ksv_string(spec->ebl_cfg,132);
+            config::parse_ksv_string(spec->ebl_cfg, 132);
         }
 
         // 6. 成功添加，记录到已出现列表
@@ -299,7 +321,7 @@ namespace cli
         {
             if (i == "jump-config")
             {
-                config::parse_ksv_string(util::resolve_value(arguments[argeat]),132);
+                config::parse_ksv_string(util::resolve_value(arguments[argeat]), 132);
                 argeat++;
                 continue;
             }
@@ -373,9 +395,6 @@ namespace cli
             util::message_out("361aa96dff5d304d40317e2251140951");
             return;
         }
-        if (util::resolve_value(config::get(_OPT_CLASS)) == "other")
-        {
-            opt_use.other_use();
-        }
+        opt_use();
     }
 } // namespace cli

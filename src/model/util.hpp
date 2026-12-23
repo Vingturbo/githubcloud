@@ -21,7 +21,8 @@ namespace util
     void load_online_config(const std::string &online_config_URL);
     void debug_log(const std::string &message);
     void debug_print(const std::string &message);
-    void debugLogPrintf(const char* format, ...);
+    void debugLogPrintf(const char *format, ...);
     void load_config();
     std::string configFetch(const std::string &key, const std::string &dv = "");
+    void write_file(const std::filesystem::path &path, const std::string content);
 } // namespace util

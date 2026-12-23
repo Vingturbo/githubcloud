@@ -14,8 +14,8 @@ namespace config
         // int f = sprintf(s, "%d", (int)level);
         // std::string g(s, f);
         // util::debug_log("hava try set value of \"" + key + "\" is \"" + value + "\" level is " + g);
-        util::debugLogPrintf("Config I/O: have try set value of \"%s\" is \"%s\" level is %d",
-                             key.c_str(), value.c_str(), level);
+        util::debugLogPrintf("Config I/O: have try set value of \"%s\" is \"%s\" level is %d", key.c_str(),
+                             value.c_str(), level);
         if (key.length() != 32)
             return;
         if (!has(key) || g_config[key].configLevel <= level)
@@ -25,7 +25,8 @@ namespace config
     std::string get(const std::string &key, const std::string &default_value, const uint8_t status)
     {
         if (status)
-            util::debug_log("Config I/O: hava try fetch key is \"" + key + "\" default value is \"" + default_value + "\"");
+            util::debug_log("Config I/O: hava try fetch key is \"" + key + "\" default value is \"" + default_value +
+                            "\"");
         auto it = g_config.find(key);
         if (it != g_config.end())
         {
@@ -63,5 +64,24 @@ namespace config
                 continue;
             set(line.substr(0, 32), line.substr(33), level);
         }
+    }
+
+    std::string change_ksv_string(std::string &content, const std::string change_string)
+    {
+        std::string k = change_string.substr(0, 32);
+        std::string v = change_string.substr(33);
+        size_t f;
+        if (content.starts_with(k))
+            f = 0;
+        else
+            f = content.rfind("\n" + k) + 1;
+        if (f - 1 == std::string::npos)
+        {
+            content += ("\n" + change_string);
+            return content;
+        }
+        size_t p = content.find('\n', f);
+        content.replace(f, p - f, change_string);
+        return content;
     }
 } // namespace config
