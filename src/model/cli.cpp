@@ -69,7 +69,7 @@ namespace cli
         {"local", {"local", "search", "view", "restore", "base64", "key", "out", "timestamp"}, _OPT_CLASS, "", ""},
         {"config", {"config", "my-config-set", "global-config-set", "view"}, _OPT_CLASS, "", ""},
         {"share", {"share", "create", "fetch", "password", "out"}, _OPT_CLASS, "", ""},
-        {"profile", {"profile", "add", "use", "remove", "link"}, _OPT_CLASS, "", ""},
+        {"profile", {"profile", "add", "use", "remove"}, _OPT_CLASS, "", ""},
         {"other", {"other", "fetch"}, _OPT_CLASS, "", ""},
 
         // ================= 主开关 (注册 _MAIN_OPT) =================
@@ -88,7 +88,6 @@ namespace cli
         {"add", {"profile", "add"}, _MAIN_OPT, _MAIN_OPT_ARG, ""},
         {"use", {"profile", "use"}, _MAIN_OPT, _MAIN_OPT_ARG, ""},
         {"remove", {"profile", "remove"}, _MAIN_OPT, _MAIN_OPT_ARG, ""},
-        {"link", {"profile", "link"}, _MAIN_OPT, _MAIN_OPT_ARG, ""},
 
         // ================= 修饰符 (消费参数) =================
         // 修饰符必须包含：自己、它允许伴随的主开关、该主开关下的操作类、以及其他可共存的修饰符
