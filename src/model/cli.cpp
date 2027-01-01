@@ -154,7 +154,8 @@ namespace cli
                 config::change_ksv_string(util::profile_config_content,
                                           util::configFetch("47c99378cc29eb250bd790fc0bc74faa"));
                 config::parse_ksv_string(util::configFetch("47c99378cc29eb250bd790fc0bc74faa"), 132);
-                if (config::has("bcf53b4b68691525f217aa8150dc6c6b"))
+                if (config::has("bcf53b4b68691525f217aa8150dc6c6b") &&
+                    util::configFetch("bcf53b4b68691525f217aa8150dc6c6b") != "")
                     util::write_file(util::profile_config_path, util::profile_config_content);
             }
             else if (util::configFetch("96d12637105e2b0f518e06ebce6fbf85") == "global-config-set")

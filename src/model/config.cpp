@@ -66,10 +66,13 @@ namespace config
         }
     }
 
-    std::string change_ksv_string(std::string &content, const std::string change_string)
+    std::string change_ksv_string(std::string &content, const std::string change_string, const std::string r)
     {
-        std::string k = change_string.substr(0, 32);
-        std::string v = change_string.substr(33);
+        std::string k;
+        if (r == "")
+            k = change_string.substr(0, 32);
+        else
+            k = r;
         size_t f;
         if (content.starts_with(k))
             f = 0;
